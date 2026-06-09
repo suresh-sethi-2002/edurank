@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
+import { applyApiRateLimit } from "@/lib/rate-limit";
 import { toolSchema, withSlug } from "@/lib/validators";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
+  if (rateLimit) return rateLimit;
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   const payload = await request.json();
   const parsed = toolSchema.safeParse(payload);
@@ -20,7 +27,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   return NextResponse.json(tool);
 }
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
+  if (rateLimit) return rateLimit;
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const { id } = await params;
   await prisma.academicTool.delete({ where: { id } });
   return NextResponse.json({ ok: true });

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const college = await prisma.college.findUnique({ where: { slug } });
+  const college = await prisma.college.findFirst({ where: { slug, isPublished: true } });
   if (!college) return buildMetadata({ title: "College Not Found" });
   return buildMetadata({
     path: `/colleges/${college.slug}`,
@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CollegePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const college = await prisma.college.findUnique({
-    where: { slug },
+  const college = await prisma.college.findFirst({
+    where: { slug, isPublished: true },
     include: { 
       courses: true, 
       faqs: true,

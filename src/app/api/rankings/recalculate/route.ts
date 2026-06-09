@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
+import { applyApiRateLimit } from "@/lib/rate-limit";
 
 // Calculate formula:
 // Overall Rating Weight = 40%
@@ -7,7 +9,12 @@ import { prisma } from "@/lib/db";
 // Facility Rating = 25%
 // Score out of 100 based on ratings out of 5
 
-export async function POST() {
+export async function POST(request: Request) {
+  const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
+  if (rateLimit) return rateLimit;
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const colleges = await prisma.college.findMany({
       where: { showInRanking: true }

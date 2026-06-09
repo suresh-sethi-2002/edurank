@@ -26,6 +26,7 @@ export default async function RankingsPage({
   
   const colleges = await prisma.college.findMany({
     where: {
+      isPublished: true,
       showInRanking: true,
       ...(type ? { type } : {}),
       ...(state ? { state } : {}),

@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { applyApiRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const rateLimit = await applyApiRateLimit(request, { key: "public", limit: 60 });
+  if (rateLimit) return rateLimit;
+
   const startedAt = Date.now();
 
   try {

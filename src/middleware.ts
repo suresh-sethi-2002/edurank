@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { applyApiRateLimit } from "@/lib/rate-limit";
 import { adminSessionCookieName, verifyAdminSession } from "@/lib/session";
-
-const apiWindowMs = 60_000;
-const apiLimit = 120;
-const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
 
 function applySecurityHeaders(response: NextResponse, noIndex = false) {
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -13,25 +10,6 @@ function applySecurityHeaders(response: NextResponse, noIndex = false) {
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   if (noIndex) response.headers.set("X-Robots-Tag", "noindex");
   return response;
-}
-
-function checkApiRateLimit(request: NextRequest) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-  const key = `${ip}:${request.nextUrl.pathname}`;
-  const now = Date.now();
-  const current = rateLimitBuckets.get(key);
-
-  if (!current || current.resetAt <= now) {
-    rateLimitBuckets.set(key, { count: 1, resetAt: now + apiWindowMs });
-    return true;
-  }
-
-  if (current.count >= apiLimit) return false;
-  current.count += 1;
-  return true;
 }
 
 export async function middleware(request: NextRequest) {
@@ -46,8 +24,12 @@ export async function middleware(request: NextRequest) {
     isAuthApi;
   const protectsApi = pathname.startsWith("/api") && !isPublicApi;
 
-  if (pathname.startsWith("/api") && !checkApiRateLimit(request)) {
-    return applySecurityHeaders(NextResponse.json({ error: "Too many requests" }, { status: 429 }), true);
+  if (pathname.startsWith("/api")) {
+    const rateLimitResponse = await applyApiRateLimit(request, {
+      key: isAuthApi ? "auth" : isPublicApi ? "public" : "admin-api",
+      limit: isAuthApi ? 20 : 120
+    });
+    if (rateLimitResponse) return applySecurityHeaders(rateLimitResponse, true);
   }
 
   if (!protectsAdmin && !protectsApi) {
@@ -64,7 +46,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname.startsWith("/api")) {
-    return applySecurityHeaders(NextResponse.json({ error: "Authentication required" }, { status: 401 }), true);
+    return applySecurityHeaders(NextResponse.json({ error: "Unauthorized" }, { status: 401 }), true);
   }
 
   const loginUrl = request.nextUrl.clone();

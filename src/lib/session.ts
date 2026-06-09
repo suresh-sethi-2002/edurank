@@ -1,3 +1,5 @@
+import "@/lib/env";
+
 const encoder = new TextEncoder();
 
 const SESSION_COOKIE = "edurank_admin_session";
@@ -30,7 +32,7 @@ async function sign(value: string, secret: string) {
 }
 
 function sessionSecret() {
-  const secret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
+  const secret = process.env.ADMIN_SESSION_SECRET;
   if (!secret && process.env.NODE_ENV === "production") {
     throw new Error("ADMIN_SESSION_SECRET is required in production.");
   }

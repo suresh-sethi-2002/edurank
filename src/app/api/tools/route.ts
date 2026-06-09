@@ -1,13 +1,25 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
+import { applyApiRateLimit } from "@/lib/rate-limit";
 import { toolSchema, withSlug } from "@/lib/validators";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
+  if (rateLimit) return rateLimit;
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const tools = await prisma.academicTool.findMany({ orderBy: [{ sortOrder: "asc" }] });
   return NextResponse.json(tools);
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
+  if (rateLimit) return rateLimit;
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   const payload = await request.json();
   const parsed = toolSchema.safeParse(payload);
   if (!parsed.success) {

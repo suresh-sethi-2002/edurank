@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { ensureBootstrapAdmin } from "@/lib/admin-auth";
 import { verifyPassword } from "@/lib/password";
+import { applyApiRateLimit } from "@/lib/rate-limit";
 import { adminSessionCookieName, adminSessionMaxAge, createAdminSession } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -12,6 +13,9 @@ function safeRedirectPath(value: FormDataEntryValue | null) {
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await applyApiRateLimit(request, { key: "auth", limit: 10 });
+  if (rateLimit) return rateLimit;
+
   await ensureBootstrapAdmin();
 
   const formData = await request.formData();

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [colleges, tools, articles, subscriberCount] = await Promise.all([
-    prisma.college.findMany({ orderBy: [{ rank: "asc" }], take: 5 }),
+    prisma.college.findMany({ where: { isPublished: true }, orderBy: [{ rank: "asc" }], take: 5 }),
     prisma.academicTool.findMany({ where: { isActive: true, status: "PUBLISHED" }, orderBy: { sortOrder: "asc" }, take: 6 }),
     prisma.article.findMany({
       where: { status: "PUBLISHED", isActive: true },
