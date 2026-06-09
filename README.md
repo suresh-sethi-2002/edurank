@@ -61,6 +61,7 @@ Change them before deployment. Additional admin users can be added from `/admin/
 
 ## Production Notes
 
+- JASHABATA LENKS 
 - Replace SQLite with PostgreSQL by changing the Prisma datasource provider and `DATABASE_URL`.
 - Add image upload storage for college logos and article covers.
 - Connect analytics, Search Console, and transactional email after domain setup.
