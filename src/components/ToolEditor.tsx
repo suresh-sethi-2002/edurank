@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { slugify } from "@/lib/format";
+import { getSaveErrorMessage } from "@/lib/form-errors";
 import { useRouter } from "next/navigation";
 import RichTextEditor from "./RichTextEditor";
 
@@ -71,7 +72,7 @@ export function ToolEditor({ initialTool, categories = [] }: { initialTool?: any
     });
 
     if (!response.ok) {
-      setMessage("Please check your inputs. Key and Slug must be unique.");
+      setMessage(await getSaveErrorMessage(response, "Please check your inputs. Key and Slug must be unique."));
       return;
     }
 

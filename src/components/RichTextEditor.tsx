@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 // Dynamically import Jodit Editor to prevent SSR issues
 const JoditEditor = dynamic(() => import('jodit-react'), {
@@ -14,6 +14,12 @@ const JoditEditor = dynamic(() => import('jodit-react'), {
 });
 
 export default function RichTextEditor({ value, onChange }: { value: string, onChange: (val: string) => void }) {
+  const [editorValue, setEditorValue] = useState(value);
+
+  useEffect(() => {
+    setEditorValue(value);
+  }, [value]);
+
   const config = useMemo(() => ({
     readonly: false,
     direction: 'ltr' as const, // Fixes RTL/Urdu direction issues
@@ -30,6 +36,7 @@ export default function RichTextEditor({ value, onChange }: { value: string, onC
     showCharsCounter: true,
     showWordsCounter: true,
     showXPathInStatusbar: false,
+    limitChars: false,
     placeholder: 'Write your professional content here...',
     defaultActionOnPaste: 'insert_as_html', // preserves formatting from word
     buttons: [
@@ -49,10 +56,16 @@ export default function RichTextEditor({ value, onChange }: { value: string, onC
   return (
     <div style={{ borderRadius: '8px', overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}>
       <JoditEditor
-        value={value}
+        value={editorValue}
         config={config as any}
-        onBlur={newContent => onChange(newContent)} 
-        onChange={() => {}} // Keep onChange empty to prevent cursor jump on every keystroke
+        onBlur={(newContent) => {
+          setEditorValue(newContent);
+          onChange(newContent);
+        }}
+        onChange={(newContent) => {
+          setEditorValue(newContent);
+          onChange(newContent);
+        }}
       />
     </div>
   );

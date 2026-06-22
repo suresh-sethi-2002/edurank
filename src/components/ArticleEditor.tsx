@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { slugify } from "@/lib/format";
+import { getSaveErrorMessage } from "@/lib/form-errors";
 import { useRouter } from "next/navigation";
 
 type Category = { id: string, name: string };
@@ -96,7 +97,7 @@ export function ArticleEditor({ initialArticle, categories = [], tags = [] }: { 
     });
 
     if (!response.ok) {
-      setMessage("Please check title, content, category, author, and SEO fields.");
+      setMessage(await getSaveErrorMessage(response, "Please check title, content, category, author, and SEO fields."));
       return;
     }
 

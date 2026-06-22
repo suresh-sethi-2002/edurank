@@ -186,7 +186,7 @@ model AcademicTool {
   name            String
   slug            String   @unique
   description     String
-  content         String   @default("")
+  content         String   @default("") @db.NVarChar(Max)
   category        String
   icon            String
   thumbnail       String?
@@ -209,7 +209,7 @@ model Article {
   title           String
   slug            String        @unique
   excerpt         String
-  content         String
+  content         String        @db.NVarChar(Max)
   category        String
   authorName      String
   status          String        @default("DRAFT")
