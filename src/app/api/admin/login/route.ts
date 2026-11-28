@@ -4,6 +4,7 @@ import { ensureBootstrapAdmin } from "@/lib/admin-auth";
 import { verifyPassword } from "@/lib/password";
 import { applyApiRateLimit } from "@/lib/rate-limit";
 import { adminSessionCookieName, adminSessionMaxAge, createAdminSession } from "@/lib/session";
+import { getRedirectUrl } from "@/lib/request-url";
 
 export const runtime = "nodejs";
 
@@ -28,10 +29,10 @@ export async function POST(request: Request) {
   });
 
   if (!admin || !verifyPassword(password, admin.passwordHash)) {
-    return NextResponse.redirect(new URL(`/login-admin?error=1&next=${encodeURIComponent(next)}`, request.url), 303);
+    return NextResponse.redirect(getRedirectUrl(`/login-admin?error=1&next=${encodeURIComponent(next)}`, request), 303);
   }
 
-  const response = NextResponse.redirect(new URL(next, request.url), 303);
+  const response = NextResponse.redirect(getRedirectUrl(next, request), 303);
   response.cookies.set(adminSessionCookieName(), await createAdminSession(admin.email, admin.passwordHash), {
     httpOnly: true,
     sameSite: "lax",

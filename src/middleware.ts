@@ -52,8 +52,11 @@ export async function middleware(request: NextRequest) {
     return applySecurityHeaders(NextResponse.json({ error: "Unauthorized" }, { status: 401 }), true);
   }
 
-  const loginUrl = request.nextUrl.clone();
-  loginUrl.pathname = "/login-admin";
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") || (request.nextUrl.protocol.replace(":", "") || "https");
+  const origin = host ? `${proto}://${host}` : request.nextUrl.origin;
+
+  const loginUrl = new URL("/login-admin", origin);
   loginUrl.searchParams.set("next", pathname);
   return applySecurityHeaders(NextResponse.redirect(loginUrl), true);
 }
