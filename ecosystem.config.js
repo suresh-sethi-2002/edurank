@@ -1,8 +1,11 @@
-﻿module.exports = {
+﻿const path = require("path");
+
+module.exports = {
   apps: [
     {
       name: "studyodisha",
-      script: "node_modules/next/dist/bin/next",
+      cwd: __dirname,
+      script: path.join(__dirname, "node_modules/next/dist/bin/next"),
       args: "start --hostname 127.0.0.1 --port 3000",
       instances: 1,
       autorestart: true,
