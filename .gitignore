@@ -8,7 +8,7 @@ node_modules
 tsconfig.tsbuildinfo
 output/
 tmp/
-start.txt
+
 prisma/dev.db
 prisma/dev.db-journal
 public/uploads/*

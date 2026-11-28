@@ -1,0 +1,4 @@
+# 1. Start PostgreSQL (takes ~1 second)
+.\.local-postgres\pgsql\bin\pg_ctl.exe start -D .\.local-postgres\data -l .\.local-postgres\postgresql.log
+# 2. Start Next.js (takes ~3 seconds)as
+npm run dev
