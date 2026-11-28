@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { slugify } from "./format";
 import { normalizeText, sanitizeRichHtml } from "./sanitize";
+import { collegeFaqSchema, collegeInformationSchema } from "./college-information";
 
 const collegeTypes = ["GOVERNMENT", "PRIVATE", "DEEMED"] as const;
 const publishStatuses = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
@@ -28,7 +29,7 @@ export const collegeSchema = z.object({
   bannerUrl: z.string().optional(),
   
   establishedYear: z.coerce.number().int().optional(),
-  studentCount: z.coerce.number().int().optional(),
+  studentCount: z.coerce.number().int().min(0).nullable().optional(),
   
   approvedBy: z.string().optional(),
   affiliatedTo: z.string().optional(),
@@ -42,7 +43,10 @@ export const collegeSchema = z.object({
   facilityRating: z.coerce.number().optional(),
   rankingYear: z.coerce.number().int().optional(),
   
-  annualFees: z.coerce.number().int().optional(),
+  annualFees: z.coerce.number().int().min(0).optional(),
+  placementRate: z.number().min(0).max(100).optional(),
+  publicInformation: collegeInformationSchema.optional(),
+  faqs: z.array(collegeFaqSchema).max(100).optional(),
 
   isFeatured: z.coerce.boolean().optional(),
   isPublished: z.coerce.boolean().optional(),

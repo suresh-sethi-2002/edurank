@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { prisma } from "@/lib/db";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { CollegeDetailTabs } from "@/components/CollegeDetailTabs";
+import { CollegeProfileSections } from "@/components/CollegeProfileSections";
+import { CollegeLogo } from "@/components/CollegeLogo";
+import { collegeInformationSchema } from "@/lib/college-information";
+import { comparisonHref } from "@/lib/college-compare";
+import { averageStudentRating } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildMetadata({
     path: `/colleges/${college.slug}`,
     title: `${college.name} Ranking, Fees, Courses and Placement`,
-    description: `${college.name} profile with Odisha rank ${college.rank}, placement rate ${college.placementRate}%, fees, courses, and FAQs.`
+    description: `Explore ${college.name} in ${college.city}, including its EduRank ranking, courses, fees, placements, and admission information.`
   });
 }
 
@@ -29,12 +34,21 @@ export default async function CollegePage({ params }: { params: Promise<{ slug: 
       faqs: true,
       facilities: true,
       gallery: true,
-      reviews: true,
-      placements: true,
+      reviews: { where: { isApproved: true }, orderBy: { createdAt: "desc" } },
+      placements: { orderBy: { year: "desc" } },
     }
   });
 
   if (!college) notFound();
+  const information = collegeInformationSchema.safeParse(college.publicInformation);
+  const rating = averageStudentRating(college.reviews);
+  const campusImage = college.bannerUrl || college.gallery[0]?.imageUrl;
+  const facts = [
+    [college.city, college.state].filter(Boolean).join(", "),
+    college.establishedYear ? `Established ${college.establishedYear}` : null,
+    college.affiliatedTo ? `Affiliated with ${college.affiliatedTo}` : null,
+    college.approvedBy ? `Approved by ${college.approvedBy}` : null
+  ].filter((fact): fact is string => Boolean(fact));
 
   return (
     <>
@@ -45,85 +59,112 @@ export default async function CollegePage({ params }: { params: Promise<{ slug: 
           "@type": "CollegeOrUniversity",
           name: college.name,
           url: absoluteUrl(`/colleges/${college.slug}`),
+          description: college.description || undefined,
+          telephone: college.phone || undefined,
+          email: college.email || undefined,
+          logo: college.logoUrl ? (college.logoUrl.startsWith("http") ? college.logoUrl : absoluteUrl(college.logoUrl)) : undefined,
+          image: campusImage ? (campusImage.startsWith("http") ? campusImage : absoluteUrl(campusImage)) : undefined,
           address: {
             "@type": "PostalAddress",
+            streetAddress: college.address || undefined,
             addressLocality: college.city,
-            addressRegion: "Odisha",
+            addressRegion: college.state,
+            postalCode: college.pinCode || undefined,
             addressCountry: "IN"
           },
-          sameAs: college.website ? [college.website] : []
+          sameAs: college.website ? [college.website] : [],
+          ...(rating !== undefined && college.reviews.length > 0
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: rating.toFixed(1),
+                  reviewCount: college.reviews.length,
+                  bestRating: "5",
+                  worstRating: "1"
+                }
+              }
+            : {})
         }}
       />
-      
-      {/* College Banner */}
-      {college.bannerUrl && (
-        <div style={{ height: "300px", width: "100%", background: `url(${college.bannerUrl}) center/cover no-repeat` }} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: absoluteUrl("/")
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Colleges",
+              item: absoluteUrl("/rankings")
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: college.name,
+              item: absoluteUrl(`/colleges/${college.slug}`)
+            }
+          ]
+        }}
+      />
+      {college.faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: college.faqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: faq.answer
+              }
+            }))
+          }}
+        />
       )}
-      {!college.bannerUrl && (
-         <div style={{ height: "160px", width: "100%", background: "linear-gradient(90deg, #1e3a8a, #3b82f6)" }} />
-      )}
-
-      <main className="section" style={{ background: "#f8fafc", minHeight: "100vh", paddingTop: 0 }}>
-        <div className="container" style={{ position: "relative", top: college.bannerUrl ? "-60px" : "-40px" }}>
-          
-          <div className="card" style={{ padding: "32px", display: "flex", gap: "32px", alignItems: "flex-start", flexWrap: "wrap" }}>
-            {/* Logo */}
-            <div style={{ width: 120, height: 120, borderRadius: 12, background: "white", boxShadow: "0 4px 6px -1px rgba(0,0,0,0.1)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0, marginTop: -60, border: "4px solid white" }}>
-              {college.logoUrl ? (
-                <img src={college.logoUrl} alt={college.shortName} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-              ) : (
-                <span style={{ fontSize: 48 }}>{college.logoEmoji}</span>
-              )}
-            </div>
-            
-            {/* Header Info */}
-            <div style={{ flexGrow: 1 }}>
-              <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
-                <h1 style={{ fontSize: 28, margin: 0 }}>{college.name}</h1>
-                {college.approvedBy && (
-                  <span style={{ color: "#16a34a", fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                    Verified
-                  </span>
-                )}
+      <main className="college-profile-page">
+        <header className="college-profile-hero" data-has-image={Boolean(campusImage)}>
+          {campusImage && <img className="college-profile-cover" src={campusImage} alt="" />}
+          <div className="container college-profile-hero-inner">
+            <nav aria-label="Breadcrumb" className="college-profile-breadcrumb">
+              <Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/rankings">Colleges</Link>
+            </nav>
+            <div className="college-profile-identity">
+              <CollegeLogo college={college} />
+              <div>
+                <h1>{college.name}</h1>
+                <ul className="college-profile-facts">
+                  {facts.map((fact) => <li key={fact}>{fact}</li>)}
+                </ul>
+                <div className="college-profile-badges">
+                  {college.type && <span>{college.type}</span>}
+                  {college.autonomous && <span>Autonomous</span>}
+                  {college.naacGrade && <span>NAAC {college.naacGrade}</span>}
+                  {college.showInRanking && college.rank > 0 && <span>EduRank #{college.rank} · {college.rankingYear}</span>}
+                </div>
               </div>
-              
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 18, marginBottom: 16 }}>
-                <span style={{ color: "#f59e0b", fontWeight: "bold" }}>#{college.rank}</span>
-                <span className="muted">in Odisha for EduRank</span>
-              </div>
-              
-              <div style={{ display: "flex", gap: 24, flexWrap: "wrap", color: "#475569", fontSize: 14, marginBottom: 24 }}>
-                <span>📍 {college.city}, {college.state}</span>
-                {college.establishedYear && <span>📅 Estd. {college.establishedYear}</span>}
-                {college.approvedBy && <span>📜 {college.approvedBy} Approved</span>}
-              </div>
-              
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <span className="badge" style={{ background: "#e0f2fe", color: "#0369a1" }}>{college.type}</span>
-                {college.autonomous && <span className="badge" style={{ background: "#fef3c7", color: "#b45309" }}>Autonomous</span>}
-                {college.naacGrade && <span className="badge" style={{ background: "#dcfce7", color: "#15803d" }}>NAAC {college.naacGrade}</span>}
-              </div>
-            </div>
-            
-            {/* Actions */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 200 }}>
-              {college.admissionLink && (
-                <a href={college.admissionLink} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ textAlign: "center", padding: "12px 24px", fontSize: 16 }}>
-                  Apply Now
+              {rating !== undefined && (
+                <a href="#college-panel-reviews" className="college-profile-rating">
+                  <strong><span aria-hidden="true">★ </span>{rating.toFixed(1)} / 5</strong>
+                  <span>{college.reviews.length} {college.reviews.length === 1 ? "student review" : "student reviews"}</span>
                 </a>
               )}
-              {college.brochureUrl && (
-                <a href={college.brochureUrl} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ textAlign: "center", display: "flex", gap: 8, justifyContent: "center" }}>
-                  Download Brochure
-                </a>
-              )}
+            </div>
+            <div className="college-profile-actions">
+              <Link href={comparisonHref([{ slug: college.slug }])} className="btn btn-primary">Compare college</Link>
+              {college.admissionLink && <a href={college.admissionLink} target="_blank" rel="noreferrer" className="btn btn-outline">Apply on official site</a>}
+              {college.brochureUrl && <a href={college.brochureUrl} target="_blank" rel="noreferrer" className="btn btn-outline">Download brochure</a>}
+              {(college.phone || college.email || college.address || college.pinCode || college.website) && <a href="#college-contact" className="btn btn-outline">Contact details</a>}
             </div>
           </div>
-          
-          <CollegeDetailTabs college={college as any} />
-          
-        </div>
+        </header>
+        <CollegeProfileSections college={college} information={information.success ? information.data : {}} />
       </main>
       <Footer />
     </>

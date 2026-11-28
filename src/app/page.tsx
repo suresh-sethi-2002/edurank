@@ -1,174 +1,150 @@
 import Link from "next/link";
+import { ComparisonPairs } from "@/app/compare/ComparisonPairs";
+import { ArticleCard } from "@/components/ArticleCard";
+import { CollegeLogo } from "@/components/CollegeLogo";
+import { CounsellingForm } from "@/components/CounsellingForm";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { CollegeCard } from "@/components/CollegeCard";
-import { NewsletterForm } from "@/components/NewsletterForm";
+import { SiteSearch } from "@/components/SiteSearch";
+import { TopExams } from "@/components/TopExams";
 import { JsonLd } from "@/components/JsonLd";
+import { courseRankingsHref, listCollegeCourses, odishaColleges } from "@/lib/college-directory";
+import { collegeInformationSchema } from "@/lib/college-information";
+import { formatCurrency } from "@/lib/format";
+import { suggestedOdishaComparisons, topOdishaColleges } from "@/lib/home-colleges";
 import { prisma } from "@/lib/db";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { formatDate } from "@/lib/format";
 
 export const metadata = buildMetadata({
   path: "/",
-  title: "Best Colleges, Rankings, Academic Tools and Career Guides",
-  description:
-    "EduRank Odisha helps students compare Odisha colleges, use academic calculators, and read practical admission and career guides."
+  title: "Find Colleges, Courses and Counselling in Odisha",
+  description: "Find Odisha colleges by course, see EduRank rankings and fees, compare colleges, and request a counselling callback."
 });
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const [colleges, tools, articles, subscriberCount] = await Promise.all([
-    prisma.college.findMany({ where: { isPublished: true }, orderBy: [{ rank: "asc" }], take: 5 }),
-    prisma.academicTool.findMany({ where: { isActive: true, status: "PUBLISHED" }, orderBy: { sortOrder: "asc" }, take: 6 }),
+function homeRankingHref(course?: string) {
+  return course ? `/?${new URLSearchParams({ course })}#top-colleges` : "/#top-colleges";
+}
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ course?: string | string[] }> }) {
+  const params = await searchParams;
+  const requestedCourse = typeof params.course === "string" ? params.course : undefined;
+  const [courseNames, collegeCount, overall, articles] = await Promise.all([
+    listCollegeCourses(odishaColleges), prisma.college.count({ where: odishaColleges }), topOdishaColleges(),
     prisma.article.findMany({
       where: { status: "PUBLISHED", isActive: true },
-      orderBy: { publishedAt: "desc" },
+      orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "asc" }],
+      select: { id: true, slug: true, coverImage: true, category: true, title: true, excerpt: true, publishedAt: true },
       take: 6
-    }),
-    prisma.newsletterSubscriber.count()
+    })
   ]);
+  const course = courseNames.find((name) => name === requestedCourse);
+  const [colleges, comparisons] = await Promise.all([
+    course ? topOdishaColleges(course) : overall,
+    suggestedOdishaComparisons(overall)
+  ]);
+  const courseFilters = courseNames.slice(0, 6);
+  if (course && !courseFilters.includes(course)) courseFilters.push(course);
 
   return (
     <>
       <Header />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          name: "Top Colleges in Odisha",
-          itemListElement: colleges.map((college, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            url: absoluteUrl(`/colleges/${college.slug}`),
-            name: college.name
-          }))
-        }}
-      />
-      <main>
-        <section className="hero">
-          <div className="container hero-content">
-            <span className="hero-tag">Odisha's education portal</span>
-            <h1>
-              Smart Tools, Trusted Rankings
-              <br />
-              <span className="accent-text">and Career Guidance</span>
-            </h1>
-            <p>
-              Find the best colleges, calculate CGPA, and get career insights in one structured portal for Odisha students.
-            </p>
-            <form className="hero-search" action="/rankings">
-              <input name="q" placeholder="Search colleges, tools, articles..." aria-label="Search EduRank Odisha" />
-              <button className="btn btn-primary" type="submit">Search</button>
-            </form>
-            <div className="hero-stats">
-              <div className="hero-stat"><span className="num">200+</span><span className="lbl">Colleges Planned</span></div>
-              <div className="hero-stat"><span className="num">50K+</span><span className="lbl">Students Helped</span></div>
-              <div className="hero-stat"><span className="num">{tools.length}</span><span className="lbl">Smart Tools</span></div>
-              <div className="hero-stat"><span className="num">{articles.length}+</span><span className="lbl">Guides Live</span></div>
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "ItemList", name: course ? `Odisha colleges offering ${course}` : "Top colleges in Odisha",
+        itemListElement: colleges.map((college, index) => ({
+          "@type": "ListItem", position: index + 1, url: absoluteUrl(`/colleges/${college.slug}`), name: college.name
+        }))
+      }} />
+      <main className="home-page">
+        <section className="home-hero" aria-labelledby="discover-colleges">
+          <div className="container home-hero-inner">
+            <h1 id="discover-colleges">Find your college <span>in Odisha</span></h1>
+            <p>Explore courses, compare colleges, and get help planning your next step.</p>
+            <SiteSearch variant="hero" prompt="Search for a college, city or course" />
+            <div className="home-hero-links">
+              <Link href="/rankings"><strong>{collegeCount.toLocaleString("en-IN")}</strong> {collegeCount === 1 ? "college profile" : "college profiles"}</Link>
+              <Link href="/articles">Admissions and entrance exams</Link>
             </div>
           </div>
         </section>
 
-        <section className="section">
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <span className="tag">Rankings 2026</span>
-                <h2>Top Colleges in Odisha</h2>
-                <p>Ranking management based on score, fees, placement, accreditation, and college profile data.</p>
+        <div className="container home-counselling" id="contact">
+          <div><h2>Talk to a counsellor</h2><p>Get help choosing a course or shortlisting colleges.</p></div>
+          <CounsellingForm />
+        </div>
+
+        <section className="container home-section" id="courses" aria-labelledby="explore-courses">
+          <div className="home-section-heading">
+            <div><h2 id="explore-courses">Explore courses</h2><p>Choose a course to see the Odisha colleges that offer it.</p></div>
+          </div>
+          {courseNames.length ? <ul className="home-course-grid">
+            {courseNames.map((name) => <li key={name}><Link href={courseRankingsHref(name)}>{name}</Link></li>)}
+          </ul> : <p className="muted">Course listings will appear here when they’re published.</p>}
+        </section>
+
+        <section className="home-rankings" id="top-colleges" aria-labelledby="top-colleges-heading">
+          <div className="container home-section">
+            <div className="home-section-heading">
+              <div><h2 id="top-colleges-heading">Top 10 colleges in Odisha</h2><p>{course ? `Showing colleges offering ${course}.` : "Browse by EduRank rank or choose a course."}</p></div>
+              <Link className="btn btn-outline" href={course ? courseRankingsHref(course) : "/rankings?state=Odisha&sort=rank"}>View all colleges</Link>
+            </div>
+            <nav className="home-course-filters" aria-label="Filter the top 10 colleges by course">
+              <Link href={homeRankingHref()} aria-current={!course ? "true" : undefined}>All courses</Link>
+              {courseFilters.map((name) => <Link key={name} href={homeRankingHref(name)} aria-current={name === course ? "true" : undefined}>{name}</Link>)}
+              {courseNames.length > courseFilters.length && <details className="home-more-courses">
+                <summary>More courses</summary>
+                <div>{courseNames.filter((name) => !courseFilters.includes(name)).map((name) => <Link key={name} href={homeRankingHref(name)}>{name}</Link>)}</div>
+              </details>}
+            </nav>
+            {colleges.length ? <div className="home-rank-table" role="region" aria-label="Top colleges ranking table" tabIndex={0}>
+              <table>
+                <thead><tr><th scope="col">EduRank</th><th scope="col">College</th><th scope="col">Ranking highlights</th><th scope="col">Annual fees</th></tr></thead>
+                <tbody>
+                  {colleges.map((college) => {
+                    const info = collegeInformationSchema.safeParse(college.publicInformation);
+                    const rankings = [...(info.success ? info.data.rankings ?? [] : [])]
+                      .sort((first, second) => Number(/^nirf$/i.test(String(second.agency))) - Number(/^nirf$/i.test(String(first.agency))) || Number(second.year) - Number(first.year))
+                      .slice(0, 2);
+                    return (
+                      <tr key={college.slug}>
+                        <td>{college.rank > 0 ? <span className="home-rank">#{college.rank}</span> : <span className="muted">Pending</span>}</td>
+                        <th scope="row"><div className="home-rank-college">
+                          <CollegeLogo college={college} />
+                          <div><Link href={`/colleges/${college.slug}`}>{college.name}</Link><p>{college.city}, {college.state}</p></div>
+                        </div></th>
+                        <td>{rankings.length ? <ul>{rankings.map(({ agency, category, year, rank }, index) => (
+                          <li key={`${agency}-${category}-${year}-${index}`}><strong>{agency} {rank}</strong><small>{category} · {year}</small></li>
+                        ))}</ul> : <span className="muted">—</span>}</td>
+                        <td>{college.annualFees > 0 ? formatCurrency(college.annualFees) : <span className="muted">Not listed</span>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div> : <p className="muted">No colleges are listed in these rankings for this course yet.</p>}
+          </div>
+        </section>
+
+        <div className="container home-section home-comparisons">
+          <ComparisonPairs pairs={comparisons} showCompareMore />
+        </div>
+
+        <section className="home-news" aria-labelledby="latest-news-heading">
+          <div className="container home-section">
+            <div className="home-section-heading">
+              <h2 id="latest-news-heading">Latest News &amp; Stories</h2>
+              <Link className="btn btn-outline" href="/articles">All articles</Link>
+            </div>
+            {articles.length ? (
+              <div className="grid-3">
+                {articles.map((article) => <ArticleCard article={article} key={article.id} />)}
               </div>
-              <Link className="btn btn-outline" href="/rankings">View All</Link>
-            </div>
-            <div className="grid-3" style={{ gap: 24, marginTop: 24 }}>
-              {colleges.map((college) => (
-                <CollegeCard key={college.id} college={college as any} />
-              ))}
-            </div>
+            ) : <p className="muted">Published articles will appear here.</p>}
           </div>
         </section>
 
-        <section className="section" style={{ background: "white", borderBlock: "1px solid var(--border)" }}>
-          <div className="container">
-            <div className="section-heading" style={{ justifyContent: "center", textAlign: "center" }}>
-              <div>
-                <span className="tag">Student Tools</span>
-                <h2>Smart Academic Tools</h2>
-                <p>Free tools administrators can manage from the dashboard.</p>
-              </div>
-            </div>
-            <div className="grid-3">
-              {tools.map((tool) => (
-                <Link href={`/tools/${tool.slug}`} className="tool-card" key={tool.id}>
-                  <span className="tool-icon" style={{ background: `${tool.accentColor}18`, color: tool.accentColor }}>
-                    {tool.name.charAt(0)}
-                  </span>
-                  <h3>{tool.name}</h3>
-                  <p className="muted">{tool.description}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section">
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <span className="tag">Latest</span>
-                <h2>Articles & Guides</h2>
-              </div>
-              <Link className="btn btn-outline" href="/articles">All Articles</Link>
-            </div>
-            <div className="grid-3">
-              {articles.map((article) => (
-                <Link className="article-card" href={`/articles/${article.slug}`} key={article.id}>
-                  <div className="article-art">
-                    {article.coverImage ? (
-                      <img alt="" src={article.coverImage} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
-                    ) : (
-                      <span className="article-icon">{article.category.slice(0, 1)}</span>
-                    )}
-                  </div>
-                  <div className="article-card-body">
-                    <span className="badge badge-blue">{article.category}</span>
-                    <h3>{article.title}</h3>
-                    <p className="muted">{article.excerpt}</p>
-                    <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{formatDate(article.publishedAt)}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="about" className="section" style={{ background: "linear-gradient(135deg,#0f172a,#1e3a8a)", color: "white" }}>
-          <div className="container">
-            <div className="section-heading" style={{ justifyContent: "center", textAlign: "center" }}>
-              <div>
-                <h2 style={{ color: "white" }}>Why Choose EduRank Odisha?</h2>
-                <p style={{ color: "rgb(255 255 255 / 72%)" }}>Built for accurate ranking workflows, student tools, and editorial publishing.</p>
-              </div>
-            </div>
-            <div className="grid-4">
-              {["Score-based rankings", "Managed college profiles", "SEO-ready articles", "Admin publishing workflow"].map((item) => (
-                <div className="card" style={{ padding: 22, textAlign: "center" }} key={item}>
-                  <h3 style={{ fontSize: 16 }}>{item}</h3>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="section" style={{ background: "white" }}>
-          <div className="container" style={{ maxWidth: 680, textAlign: "center" }}>
-            <h2>Stay Updated</h2>
-            <p className="muted" style={{ margin: "10px 0 24px" }}>
-              Join {subscriberCount}+ subscribers for college rankings, career tips, and exam updates.
-            </p>
-            <NewsletterForm />
-          </div>
-        </section>
+        <TopExams />
       </main>
       <Footer />
     </>

@@ -35,30 +35,64 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           headline: article.title,
           description: article.excerpt,
           author: { "@type": "Person", name: article.authorName },
+          publisher: {
+            "@type": "Organization",
+            name: "EduRank Odisha",
+            url: absoluteUrl("/"),
+            logo: {
+              "@type": "ImageObject",
+              url: absoluteUrl("/logo2.png")
+            }
+          },
           datePublished: article.publishedAt?.toISOString(),
+          dateModified: (article.updatedAt || article.publishedAt)?.toISOString(),
           keywords: article.metaKeywords,
-          image: article.coverImage ? absoluteUrl(article.coverImage) : undefined,
+          image: article.coverImage ? (article.coverImage.startsWith("http") ? article.coverImage : absoluteUrl(article.coverImage)) : undefined,
           mainEntityOfPage: absoluteUrl(`/articles/${article.slug}`)
         }}
       />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: absoluteUrl("/")
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Articles",
+              item: absoluteUrl("/articles")
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: article.title,
+              item: absoluteUrl(`/articles/${article.slug}`)
+            }
+          ]
+        }}
+      />
       <main className="section">
-        <article className="container" style={{ maxWidth: 820 }}>
+        <article className="container article-detail">
           <span className="badge badge-blue">{article.category}</span>
-          <h1 style={{ fontSize: 42, marginTop: 14 }}>{article.title}</h1>
-          <p className="muted" style={{ marginTop: 10 }}>
+          <h1>{article.title}</h1>
+          <p className="muted article-byline">
             By {article.authorName} - {formatDate(article.publishedAt)}
           </p>
-          <p style={{ fontSize: 18, marginTop: 24 }}>{article.excerpt}</p>
+          <p className="article-excerpt">{article.excerpt}</p>
           {article.coverImage ? (
             <img
               alt={article.title}
               src={article.coverImage}
-              style={{ borderRadius: 12, marginTop: 24, maxHeight: 360, objectFit: "cover", width: "100%" }}
+              className="article-cover"
             />
           ) : null}
-          <div className="card" style={{ marginTop: 28, padding: 28 }}>
-            <div className="article-content" dangerouslySetInnerHTML={{ __html: article.content }} />
-          </div>
+          <div className="card article-content" dangerouslySetInnerHTML={{ __html: article.content }} />
         </article>
       </main>
       <Footer />

@@ -40,10 +40,12 @@ export async function POST(request: Request) {
   }
 
   const { courses, placements, facilities, gallery } = payload;
+  const { faqs, ...collegeData } = parsed.data;
   
   const college = await prisma.college.create({ 
     data: {
-      ...withSlug(parsed.data),
+      ...withSlug(collegeData),
+      ...(faqs?.length ? { faqs: { create: faqs } } : {}),
       ...(courses?.length ? {
         courses: { create: courses.map((c: any) => ({ name: c.name, duration: c.duration, fees: c.fees, eligibility: c.eligibility, seats: c.seats })) }
       } : {}),

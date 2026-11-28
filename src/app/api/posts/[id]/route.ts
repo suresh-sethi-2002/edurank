@@ -4,7 +4,6 @@ import { prisma } from "@/lib/db";
 import { applyApiRateLimit } from "@/lib/rate-limit";
 import { articleSchema, withSlug } from "@/lib/validators";
 import { databaseWriteErrorResponse } from "@/lib/api-errors";
-import { withLongFormContentRetry } from "@/lib/long-form-content";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
@@ -20,15 +19,13 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   }
   const data = withSlug(parsed.data);
   try {
-    const article = await withLongFormContentRetry(() =>
-      prisma.article.update({
-        where: { id },
-        data: {
-          ...data,
-          publishedAt: data.status === "PUBLISHED" ? new Date() : null
-        }
-      })
-    );
+    const article = await prisma.article.update({
+      where: { id },
+      data: {
+        ...data,
+        publishedAt: data.status === "PUBLISHED" ? new Date() : null
+      }
+    });
     return NextResponse.json(article);
   } catch (error) {
     return databaseWriteErrorResponse(error);

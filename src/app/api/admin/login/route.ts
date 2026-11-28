@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.redirect(new URL(next, request.url), 303);
-  response.cookies.set(adminSessionCookieName(), await createAdminSession(admin.email), {
+  response.cookies.set(adminSessionCookieName(), await createAdminSession(admin.email, admin.passwordHash), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

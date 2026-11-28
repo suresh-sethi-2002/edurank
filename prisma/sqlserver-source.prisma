@@ -1,0 +1,283 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/edurank-sqlserver"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("SQLSERVER_DATABASE_URL")
+}
+
+model College {
+  id              String      @id @default(cuid())
+  name            String
+  slug            String      @unique
+  shortName       String
+  type            String
+  
+  // LOCATION
+  city            String
+  state           String      @default("Odisha")
+  address         String?
+  pinCode         String?
+  
+  description     String
+  website         String?
+  email           String?
+  phone           String?
+  admissionLink   String?
+  brochureUrl     String?
+  
+  // MEDIA
+  logoEmoji       String      @default("E")
+  logoUrl         String?
+  bannerUrl       String?
+  
+  establishedYear Int?
+  studentCount    Int?
+  
+  // APPROVAL & RECOGNITION
+  approvedBy      String?
+  affiliatedTo    String?
+  naacGrade       String?
+  autonomous      Boolean     @default(false)
+  
+  // RANKING DETAILS
+  rankingScore    Float       @default(0)
+  rank            Int         @default(0)
+  overallRating   Float       @default(0)
+  placementRating Float       @default(0)
+  facilityRating  Float       @default(0)
+  rankingYear     Int         @default(2026)
+  
+  annualFees      Int         @default(0)
+  placementRate   Float       @default(0)
+
+  // BOOLEAN FLAGS
+  isFeatured      Boolean     @default(false)
+  isPublished     Boolean     @default(true)
+  showInRanking   Boolean     @default(true)
+
+  // RELATIONS
+  courses         Course[]
+  faqs            CollegeFaq[]
+  facilities      CollegeFacility[]
+  gallery         CollegeGallery[]
+  reviews         CollegeReview[]
+  placements      PlacementDetail[]
+  rankings        CollegeRanking[]
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model CollegeRanking {
+  id              String   @id @default(cuid())
+  collegeId       String
+  college         College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  
+  rank            Int
+  score           Float
+  overallRating   Float
+  placementRating Float
+  facilityRating  Float
+  year            Int
+  status          String   @default("PUBLISHED")
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  
+  name        String
+  duration    String?
+  fees        Int?
+  eligibility String?
+  seats       Int?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PlacementDetail {
+  id                String   @id @default(cuid())
+  collegeId         String
+  college           College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  
+  year              Int
+  averagePackage    Float?
+  highestPackage    Float?
+  placementRate     Float?
+  topRecruiters     String?
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model CollegeFacility {
+  id          String   @id @default(cuid())
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  
+  hostel      Boolean  @default(false)
+  labs        Boolean  @default(false)
+  library     Boolean  @default(false)
+  wifi        Boolean  @default(false)
+  sports      Boolean  @default(false)
+  cafeteria   Boolean  @default(false)
+  medical     Boolean  @default(false)
+  transport   Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([collegeId])
+}
+
+model CollegeGallery {
+  id          String   @id @default(cuid())
+  collegeId   String
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  
+  imageUrl    String
+  caption     String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CollegeReview {
+  id              String   @id @default(cuid())
+  collegeId       String
+  college         College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  
+  userName        String
+  userCourse      String?
+  
+  overallRating   Float
+  infrastructure  Float?
+  placements      Float?
+  faculty         Float?
+  hostel          Float?
+  campusLife      Float?
+  
+  reviewText      String
+  
+  isApproved      Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model CollegeFaq {
+  id        String  @id @default(cuid())
+  question  String
+  answer    String
+  college   College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  collegeId String
+}
+
+model AcademicTool {
+  id              String   @id @default(cuid())
+  key             String   @unique
+  name            String
+  slug            String   @unique
+  description     String
+  content         String   @default("") @db.NVarChar(Max)
+  category        String
+  icon            String
+  thumbnail       String?
+  accentColor     String
+  isActive        Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  tags            String?
+  sortOrder       Int      @default(0)
+  status          String   @default("PUBLISHED")
+  views           Int      @default(0)
+  metaTitle       String?
+  metaDescription String?
+  publishedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Article {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  excerpt         String
+  content         String        @db.NVarChar(Max)
+  category        String
+  authorName      String
+  status          String        @default("DRAFT")
+  coverIcon       String        @default("BookOpen")
+  coverImage      String?
+  views           Int           @default(0)
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    String?
+  language        String        @default("English")
+  isActive        Boolean       @default(true)
+  publishedAt     DateTime?
+  tags            String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Tag {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model ToolCategory {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  icon        String?
+  color       String?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  status    String   @default("active")
+  source    String   @default("website")
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

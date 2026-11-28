@@ -15,6 +15,10 @@ export function formatDate(value?: Date | string | null) {
   }).format(new Date(value));
 }
 
+export function averageStudentRating(reviews: readonly { overallRating: number }[]) {
+  return reviews.length ? reviews.reduce((sum, review) => sum + review.overallRating, 0) / reviews.length : undefined;
+}
+
 export function collegeTypeLabel(type: string) {
   return type.charAt(0) + type.slice(1).toLowerCase();
 }

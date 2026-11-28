@@ -2,132 +2,96 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { CollegeCard } from "@/components/CollegeCard";
+import { byCollegeRank, courseOffered, listCollegeCourses } from "@/lib/college-directory";
 import { prisma } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   path: "/rankings",
   title: "Top Colleges in Odisha Rankings",
-  description: "Compare Odisha colleges by rank, ranking score, fees, placement rate, city, type, and accreditation."
+  description: "Find Odisha colleges by course, rank, location, institute type, fees, and accreditation."
 });
 
 export const dynamic = "force-dynamic";
 
-export default async function RankingsPage({
-  searchParams
-}: {
-  searchParams: Promise<{ type?: string; q?: string; state?: string; course?: string }>;
-}) {
+type RankingParams = Record<string, string | string[] | undefined>;
+
+export default async function RankingsPage({ searchParams }: { searchParams: Promise<RankingParams> }) {
   const params = await searchParams;
-  const type = params.type || undefined;
-  const state = params.state || undefined;
-  const course = params.course || undefined;
-  const q = params.q?.trim();
-  
-  const colleges = await prisma.college.findMany({
-    where: {
-      isPublished: true,
-      showInRanking: true,
-      ...(type ? { type } : {}),
-      ...(state ? { state } : {}),
-      ...(q
-        ? {
-            OR: [
-              { name: { contains: q } },
-              { shortName: { contains: q } },
-              { city: { contains: q } }
-            ]
-          }
-        : {})
-    },
-    orderBy: [{ rank: "asc" }],
-    include: {
-      courses: true,
-    }
+  const value = (key: string) => typeof params[key] === "string" ? params[key].slice(0, 500) : "";
+  const type = value("type");
+  const state = value("state");
+  const course = value("course");
+  const q = value("q").trim();
+  const sort = value("sort");
+  const search = { contains: q.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
+
+  const [colleges, courses] = await Promise.all([
+    prisma.college.findMany({
+      where: {
+        isPublished: true,
+        ...(course ? courseOffered(course) : { showInRanking: true }),
+        ...(type ? { type: { equals: type, mode: "insensitive" } } : {}),
+        ...(state ? { state: { equals: state, mode: "insensitive" } } : {}),
+        ...(q ? { OR: [{ name: search }, { shortName: search }, { city: search }] } : {})
+      },
+      orderBy: byCollegeRank,
+      include: { courses: true }
+    }),
+    listCollegeCourses({ isPublished: true })
+  ]);
+
+  const canShowRank = (college: (typeof colleges)[number]) => college.showInRanking && college.rank > 0;
+  colleges.sort((first, second) => {
+    if (sort === "rating") return second.overallRating - first.overallRating;
+    if (sort === "score") return second.rankingScore - first.rankingScore;
+    return Number(canShowRank(second)) - Number(canShowRank(first)) ||
+      (!canShowRank(first) && !canShowRank(second) ? second.rankingScore - first.rankingScore : 0);
   });
+  const title = course ? `Colleges offering ${course}` : "College rankings in Odisha";
 
   return (
     <>
       <Header />
       <main>
-        <section className="page-head" style={{ background: "linear-gradient(135deg, #1e3a8a, #0f172a)", color: "white", padding: "60px 0" }}>
+        <section className="directory-heading">
           <div className="container">
-            <h1 style={{ color: "white", fontSize: 42, marginBottom: 16 }}>College Rankings in Odisha</h1>
-            <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 18, maxWidth: 600 }}>Compare and explore top-ranked colleges based on our comprehensive EduRank Odisha score evaluating placements, facilities, and academic excellence.</p>
+            <h1>{title}</h1>
+            <p>{course ? "See colleges with this course or its branches in the EduRank catalogue." : "Explore and compare published college profiles and EduRank rankings."}</p>
           </div>
         </section>
-        
-        <section className="section" style={{ background: "#f8fafc", minHeight: "80vh" }}>
-          <div className="container" style={{ display: "flex", gap: 32, alignItems: "flex-start" }}>
-            
-            {/* LEFT SIDEBAR FILTERS */}
-            <aside style={{ width: 280, flexShrink: 0, background: "white", padding: 24, borderRadius: 12, boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)" }}>
-              <h3 style={{ marginBottom: 20, fontSize: 18, borderBottom: "2px solid #f1f5f9", paddingBottom: 12 }}>Filters</h3>
-              <form action="/rankings" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                
-                <div>
-                  <label style={{ display: "block", marginBottom: 8, fontWeight: 600, fontSize: 14 }}>Search</label>
-                  <input className="form-input" name="q" defaultValue={q} placeholder="College name or city..." />
-                </div>
-                
-                <div>
-                  <label style={{ display: "block", marginBottom: 8, fontWeight: 600, fontSize: 14 }}>Institute Type</label>
-                  <select className="form-select" name="type" defaultValue={type || ""}>
-                    <option value="">All Types</option>
-                    <option value="Government">Government</option>
-                    <option value="Private">Private</option>
-                    <option value="Autonomous">Autonomous</option>
-                    <option value="Deemed University">Deemed University</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label style={{ display: "block", marginBottom: 8, fontWeight: 600, fontSize: 14 }}>State</label>
-                  <select className="form-select" name="state" defaultValue={state || ""}>
-                    <option value="">All States</option>
-                    <option value="Odisha">Odisha</option>
-                  </select>
-                </div>
-
-                <button className="btn btn-primary" type="submit" style={{ marginTop: 12, width: "100%" }}>
-                  Apply Filters
-                </button>
-                {(q || type || state) && (
-                  <Link href="/rankings" className="btn btn-outline" style={{ textAlign: "center" }}>
-                    Clear Filters
-                  </Link>
-                )}
+        <section className="section">
+          <div className="container directory-layout">
+            <aside className="directory-filters card">
+              <h2>Filter colleges</h2>
+              <form action="/rankings">
+                <label>Search<input className="form-input" name="q" defaultValue={q} placeholder="College name or city" /></label>
+                <label>Course<select className="form-select" name="course" defaultValue={course}>
+                  <option value="">All courses</option>
+                  {course && !courses.includes(course) && <option>{course}</option>}
+                  {courses.map((name) => <option key={name}>{name}</option>)}
+                </select></label>
+                <label>Institute type<select className="form-select" name="type" defaultValue={type.toLowerCase()}>
+                  <option value="">All types</option>
+                  {["Government", "Private", "Autonomous", "Deemed University"].map((option) => <option value={option.toLowerCase()} key={option}>{option}</option>)}
+                </select></label>
+                <label>State<select className="form-select" name="state" defaultValue={state}>
+                  <option value="">All states</option><option>Odisha</option>
+                </select></label>
+                <label>Sort by<select className="form-select" name="sort" defaultValue={sort || "rank"}>
+                  <option value="rank">EduRank rank</option>
+                  <option value="score">EduRank score</option>
+                  <option value="rating">Overall rating</option>
+                </select></label>
+                <button className="btn btn-primary" type="submit">Apply filters</button>
+                {(q || type || state || course || sort) && <Link className="btn btn-outline" href="/rankings">Clear filters</Link>}
               </form>
             </aside>
-            
-            {/* MAIN CONTENT */}
-            <div style={{ flexGrow: 1 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-                <p className="muted">Showing {colleges.length} colleges</p>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <span className="muted" style={{ fontSize: 14 }}>Sort by:</span>
-                  <select className="form-select" style={{ width: "auto" }}>
-                    <option value="score">EduRank Score (High to Low)</option>
-                    <option value="rank">Rank (1 to 100)</option>
-                    <option value="rating">Overall Rating</option>
-                  </select>
-                </div>
-              </div>
-              
-              <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-                {colleges.length > 0 ? (
-                  colleges.map((college) => (
-                    <CollegeCard key={college.id} college={college as any} courses={college.courses} />
-                  ))
-                ) : (
-                  <div style={{ padding: 48, textAlign: "center", background: "white", borderRadius: 12 }}>
-                    <h3>No colleges found</h3>
-                    <p className="muted" style={{ marginTop: 8 }}>Try adjusting your filters to see more results.</p>
-                  </div>
-                )}
-              </div>
+            <div className="directory-results">
+              <p className="muted">{colleges.length} {colleges.length === 1 ? "college" : "colleges"}</p>
+              {colleges.map((college) => <CollegeCard key={college.id} college={college} courses={college.courses} />)}
+              {colleges.length === 0 && <div className="card directory-empty"><h2>No colleges found</h2><p>Try another course or adjust the filters.</p></div>}
             </div>
-
           </div>
         </section>
       </main>

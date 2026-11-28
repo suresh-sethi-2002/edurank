@@ -1,7 +1,11 @@
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { requireAdmin } from "@/lib/admin-auth";
+import { adminSessionCookieName } from "@/lib/session";
+import { ResetPasswordForm, type PasswordResetState } from "./reset-password-form";
 
 async function createAdminUser(formData: FormData) {
   "use server";
@@ -43,9 +47,44 @@ async function toggleAdminUser(formData: FormData) {
   revalidatePath("/admin/users");
 }
 
+async function resetAdminPassword(
+  id: string,
+  _previousState: PasswordResetState,
+  formData: FormData
+): Promise<PasswordResetState> {
+  "use server";
+
+  const currentAdmin = await requireAdmin();
+  const password = formData.get("password");
+  const confirmation = formData.get("confirmation");
+
+  if (typeof password !== "string" || password.length < 10 || password.length > 1024) {
+    return { error: "Use between 10 and 1,024 characters." };
+  }
+  if (password !== confirmation) {
+    return { error: "The passwords do not match." };
+  }
+
+  const { count } = await prisma.adminUser.updateMany({
+    where: { id },
+    data: { passwordHash: hashPassword(password) }
+  });
+  if (count === 0) return { error: "This account no longer exists." };
+
+  if (id === currentAdmin.id) {
+    const cookieStore = await cookies();
+    cookieStore.delete(adminSessionCookieName());
+    redirect("/login-admin?passwordReset=1");
+  }
+  return { success: "Password reset. The user must sign in again." };
+}
+
 export default async function AdminUsersPage() {
   const currentAdmin = await requireAdmin();
-  const users = await prisma.adminUser.findMany({ orderBy: { createdAt: "desc" } });
+  const users = await prisma.adminUser.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true, name: true, email: true, isActive: true, createdAt: true }
+  });
 
   return (
     <div>
@@ -94,17 +133,20 @@ export default async function AdminUsersPage() {
                 <td>{user.isActive ? "Active" : "Disabled"}</td>
                 <td>{user.createdAt.toLocaleDateString("en-IN")}</td>
                 <td>
-                  {user.id === currentAdmin.id ? (
-                    <span className="muted">Current user</span>
-                  ) : (
-                    <form action={toggleAdminUser}>
-                      <input type="hidden" name="id" value={user.id} />
-                      <input type="hidden" name="isActive" value={String(!user.isActive)} />
-                      <button className="btn btn-outline" type="submit" style={{ padding: "6px 10px" }}>
-                        {user.isActive ? "Disable" : "Enable"}
-                      </button>
-                    </form>
-                  )}
+                  <div style={{ display: "grid", gap: 8, justifyItems: "start" }}>
+                    {user.id === currentAdmin.id ? (
+                      <span className="muted">Current user</span>
+                    ) : (
+                      <form action={toggleAdminUser}>
+                        <input type="hidden" name="id" value={user.id} />
+                        <input type="hidden" name="isActive" value={String(!user.isActive)} />
+                        <button className="btn btn-outline" type="submit" style={{ padding: "6px 10px" }}>
+                          {user.isActive ? "Disable" : "Enable"}
+                        </button>
+                      </form>
+                    )}
+                    <ResetPasswordForm action={resetAdminPassword.bind(null, user.id)} />
+                  </div>
                 </td>
               </tr>
             ))}

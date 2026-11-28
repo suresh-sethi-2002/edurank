@@ -8,6 +8,7 @@ export default async function EditCollegePage({ params }: { params: Promise<{ id
     where: { id },
     include: {
       courses: true,
+      faqs: true,
       placements: true,
       facilities: true,
       gallery: true

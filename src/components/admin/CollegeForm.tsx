@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CollegeInformationEditor, initialInformationDraft, parseInformationDraft } from "./CollegeInformationEditor";
 
 const TABS = [
-  "Basic Information", "Location", "Contact", "Courses", "Placement", "Ranking", "Facilities", "Gallery"
+  "Basic Information", "Location", "Contact", "Courses", "Placement", "Ranking", "Facilities", "Gallery", "Public Information"
 ];
 
 export function CollegeForm({ initialData }: { initialData?: any }) {
@@ -15,6 +16,7 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
     shortName: initialData?.shortName || "",
     type: initialData?.type || "Government",
     establishedYear: initialData?.establishedYear || "",
+    studentCount: initialData?.studentCount ?? "",
     affiliatedTo: initialData?.affiliatedTo || "",
     approvedBy: initialData?.approvedBy || "",
     naacGrade: initialData?.naacGrade || "",
@@ -35,6 +37,8 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
     phone: initialData?.phone || "",
     website: initialData?.website || "",
     admissionLink: initialData?.admissionLink || "",
+    brochureUrl: initialData?.brochureUrl || "",
+    annualFees: initialData?.annualFees || "",
     
     // Ranking
     rank: initialData?.rank || "",
@@ -61,6 +65,9 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
   });
   
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [information, setInformation] = useState(() => initialInformationDraft(initialData?.publicInformation, initialData?.faqs));
+  const [informationEdited, setInformationEdited] = useState(false);
 
   // Helper states for new items
   const [newCourse, setNewCourse] = useState({ name: "", duration: "", fees: "", eligibility: "", seats: "" });
@@ -75,7 +82,7 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
         ...formData.courses,
         {
           ...newCourse,
-          fees: Number(newCourse.fees) || 0,
+          fees: newCourse.fees ? Number(newCourse.fees) : null,
           seats: Number(newCourse.seats) || null
         }
       ]
@@ -97,6 +104,13 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSaveError("");
+    const details = informationEdited ? parseInformationDraft(information) : undefined;
+    if (details?.error) {
+      setSaveError(details.error);
+      setActiveTab("Public Information");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch(`/api/colleges${initialData?.id ? `/${initialData.id}` : ""}`, {
@@ -104,7 +118,10 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          ...(details && { publicInformation: details.publicInformation, faqs: details.faqs }),
+          annualFees: Number(formData.annualFees) || 0,
           establishedYear: formData.establishedYear ? Number(formData.establishedYear) : undefined,
+          studentCount: formData.studentCount === "" ? null : Number(formData.studentCount),
           rank: formData.rank ? Number(formData.rank) : 0,
           rankingScore: formData.rankingScore ? Number(formData.rankingScore) : 0,
           overallRating: formData.overallRating ? Number(formData.overallRating) : 0,
@@ -119,10 +136,10 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
         router.refresh();
       } else {
         const errorData = await res.json();
-        alert("Failed to save: " + JSON.stringify(errorData));
+        setSaveError("Could not save college. " + JSON.stringify(errorData.error));
       }
     } catch (e) {
-      alert("An error occurred");
+      setSaveError("Could not save college. Please try again.");
     }
     setSaving(false);
   }
@@ -188,6 +205,10 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
             <label className="form-field">
               <span>Affiliated University</span>
               <input className="form-input" value={formData.affiliatedTo} onChange={(e) => setFormData({ ...formData, affiliatedTo: e.target.value })} />
+            </label>
+            <label className="form-field">
+              <span>Student count</span>
+              <input className="form-input" type="number" min="0" value={formData.studentCount} onChange={(e) => setFormData({ ...formData, studentCount: e.target.value })} />
             </label>
             <label className="form-field">
               <span>Approval (e.g. AICTE, UGC)</span>
@@ -262,6 +283,10 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
               <span>Admission Link</span>
               <input className="form-input" type="url" value={formData.admissionLink} onChange={(e) => setFormData({ ...formData, admissionLink: e.target.value })} />
             </label>
+            <label className="form-field">
+              <span>Brochure URL</span>
+              <input className="form-input" value={formData.brochureUrl} onChange={(e) => setFormData({ ...formData, brochureUrl: e.target.value })} />
+            </label>
           </div>
         )}
         
@@ -296,6 +321,10 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
 
         {activeTab === "Courses" && (
           <div>
+            <label className="form-field" style={{ marginBottom: 24, maxWidth: 320 }}>
+              <span>Average Annual Fees (INR)</span>
+              <input className="form-input" type="number" min="0" value={formData.annualFees} onChange={(e) => setFormData({ ...formData, annualFees: e.target.value })} />
+            </label>
             <div style={{ marginBottom: 24 }}>
               <h4>Added Courses</h4>
               <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0" }}>
@@ -306,7 +335,7 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
                       <div className="muted" style={{ fontSize: 12 }}>{c.duration || "Duration not set"}</div>
                     </div>
                     <span>{c.eligibility || "Eligibility not set"}</span>
-                    <span>{c.seats ? `${c.seats} seats` : "Seats not set"} | Rs {c.fees || 0}</span>
+                    <span>{c.seats ? `${c.seats} seats` : "Seats not set"} | {c.fees ? `₹${c.fees}` : "Fees not set"}</span>
                     <button
                       type="button"
                       className="btn btn-outline"
@@ -325,7 +354,7 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
               <div className="form-grid" style={{ marginTop: 12 }}>
                 <input className="form-input" placeholder="Course Name (e.g. B.Tech CSE)" value={newCourse.name} onChange={e => setNewCourse({...newCourse, name: e.target.value})} />
                 <input className="form-input" placeholder="Duration (e.g. 4 Years)" value={newCourse.duration} onChange={e => setNewCourse({...newCourse, duration: e.target.value})} />
-                <input className="form-input" type="number" placeholder="Fees/Year" value={newCourse.fees} onChange={e => setNewCourse({...newCourse, fees: e.target.value})} />
+                <input className="form-input" type="number" min="0" placeholder="Recorded course fee (INR)" value={newCourse.fees} onChange={e => setNewCourse({...newCourse, fees: e.target.value})} />
                 <input className="form-input" placeholder="Eligibility (e.g. 10+2 with PCM)" value={newCourse.eligibility} onChange={e => setNewCourse({...newCourse, eligibility: e.target.value})} />
                 <input className="form-input" type="number" placeholder="Seats" value={newCourse.seats} onChange={e => setNewCourse({...newCourse, seats: e.target.value})} />
                 <button type="button" className="btn btn-primary" onClick={handleAddCourse}>Add Course</button>
@@ -336,6 +365,10 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
 
         {activeTab === "Placement" && (
           <div>
+            <label className="form-field" style={{ marginBottom: 24, maxWidth: 320 }}>
+              <span>Overall Placement Rate (%)</span>
+              <input className="form-input" type="number" min="0" max="100" step="any" value={formData.placementRate} onChange={(e) => setFormData({ ...formData, placementRate: e.target.value })} />
+            </label>
             <div style={{ marginBottom: 24 }}>
               <h4>Placement Records</h4>
               <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0" }}>
@@ -405,8 +438,15 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
           </div>
         )}
 
+        {activeTab === "Public Information" && (
+          <CollegeInformationEditor draft={information} onChange={(draft) => {
+            setInformation(draft);
+            setInformationEdited(true);
+          }} />
+        )}
       </div>
 
+      {saveError && <p className="auth-error" role="alert">{saveError}</p>}
       <div style={{ display: "flex", gap: 12, marginTop: 32, paddingTop: 24, borderTop: "1px solid #ddd", justifyContent: "flex-end" }}>
         <button type="button" className="btn btn-outline" onClick={() => router.back()}>Cancel</button>
         <button type="submit" className="btn btn-primary" disabled={saving}>

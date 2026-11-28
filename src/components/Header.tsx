@@ -1,26 +1,26 @@
-import Link from "next/link";
+import { SiteSearch } from "@/components/SiteSearch";
+import { SiteContentLink } from "@/components/SiteContentLink";
+import { HeaderMenu } from "@/components/HeaderMenu";
+import { readSiteContent } from "@/lib/site-content-store";
 
-const links = [
-  { href: "/rankings", label: "Rankings" },
-  { href: "/tools", label: "Tools" },
-  { href: "/articles", label: "Articles" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" }
-];
+export async function Header() {
+  const { content: { brand, links } } = await readSiteContent("header");
+  const renderLinks = () => links.map((link, index) => (
+    <SiteContentLink className="nav-link" href={link.href} key={index}>{link.label}</SiteContentLink>
+  ));
 
-export function Header() {
   return (
     <header className="nav">
       <div className="nav-inner">
-        <Link href="/" className="logo" aria-label="EduRank Odisha home">
-          <img className="brand-logo brand-logo-header" src="/logo2.png" alt="EduRank Odisha" />
-        </Link>
+        <SiteContentLink href={brand.href} className="logo" label={brand.name}>
+          {brand.logoUrl ? <img className="brand-logo brand-logo-header" src={brand.logoUrl} alt={brand.name} /> : <span className="nav-brand-text">{brand.name}</span>}
+        </SiteContentLink>
         <nav className="nav-links" aria-label="Main navigation">
-          {links.map((link) => (
-            <Link className="nav-link" href={link.href} key={link.href}>
-              {link.label}
-            </Link>
-          ))}
+          {links.length > 0 && <>
+            <div className="nav-desktop-links">{renderLinks()}</div>
+            <HeaderMenu>{renderLinks()}</HeaderMenu>
+          </>}
+          <SiteSearch variant="header" />
         </nav>
       </div>
     </header>

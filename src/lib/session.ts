@@ -47,9 +47,14 @@ export function adminSessionMaxAge() {
   return SESSION_TTL_SECONDS;
 }
 
-export async function createAdminSession(email: string) {
+export function adminSessionPasswordVersion(passwordHash: string) {
+  return sign(`password:${passwordHash}`, sessionSecret());
+}
+
+export async function createAdminSession(email: string, passwordHash: string) {
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload = base64UrlEncode(JSON.stringify({ email, expiresAt }));
+  const passwordVersion = await adminSessionPasswordVersion(passwordHash);
+  const payload = base64UrlEncode(JSON.stringify({ email, expiresAt, passwordVersion }));
   const signature = await sign(payload, sessionSecret());
   return `${payload}.${signature}`;
 }
@@ -64,10 +69,14 @@ export async function verifyAdminSession(cookieValue?: string | null) {
   if (signature !== expected) return null;
 
   try {
-    const session = JSON.parse(base64UrlDecode(payload)) as { email?: string; expiresAt?: number };
-    if (!session.email || !session.expiresAt) return null;
+    const session = JSON.parse(base64UrlDecode(payload)) as {
+      email?: string;
+      expiresAt?: number;
+      passwordVersion?: string;
+    };
+    if (!session.email || !session.expiresAt || !session.passwordVersion) return null;
     if (session.expiresAt < Math.floor(Date.now() / 1000)) return null;
-    return { email: session.email };
+    return { email: session.email, passwordVersion: session.passwordVersion };
   } catch {
     return null;
   }

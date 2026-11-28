@@ -1,32 +1,35 @@
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/admin-auth";
+import { siteContentPrefix } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const settings = await prisma.siteSetting.findMany({ orderBy: { key: "asc" } });
+  await requireAdmin();
+  const settings = await prisma.siteSetting.findMany({ where: { NOT: { key: { startsWith: siteContentPrefix } } }, orderBy: { key: "asc" } });
   const subscribers = await prisma.newsletterSubscriber.findMany({ orderBy: { createdAt: "desc" }, take: 20 });
 
   async function saveSettings(formData: FormData) {
     "use server";
-    
+    await requireAdmin();
     // Process existing settings updates
     for (const setting of settings) {
       const val = formData.get(`setting_${setting.id}`);
       if (val !== null) {
-        await prisma.siteSetting.update({
-          where: { id: setting.id },
+        await prisma.siteSetting.updateMany({
+          where: { id: setting.id, NOT: { key: { startsWith: siteContentPrefix } } },
           data: { value: val.toString() }
         });
       }
     }
     
     // Process new setting
-    const newKey = formData.get("new_key");
+    const newKey = formData.get("new_key")?.toString().trim();
     const newVal = formData.get("new_val");
-    if (newKey && newVal) {
+    if (newKey && !newKey.startsWith(siteContentPrefix) && newVal) {
       await prisma.siteSetting.create({
-        data: { key: newKey.toString(), value: newVal.toString() }
+        data: { key: newKey, value: newVal.toString() }
       });
     }
 

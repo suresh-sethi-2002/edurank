@@ -38,7 +38,7 @@ Arguments are `url`, `totalRequests`, and `concurrency`.
 ## Security Checklist
 
 - Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in production environment variables.
-- Do not commit `.env`, `prisma/dev.db`, logs, or uploaded user files.
+- Keep `.env`, database files and backups, logs, and uploaded user files out of Git.
 - Keep admin users limited to people who can make any site change.
 - Rotate admin passwords after staff changes.
 - Keep `/admin`, `/api`, and `/login-admin` out of search indexes.

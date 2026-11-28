@@ -1,39 +1,33 @@
-import Link from "next/link";
+import { SiteContentLink } from "@/components/SiteContentLink";
+import { readSiteContent } from "@/lib/site-content-store";
 
-export function Footer() {
+export async function Footer() {
+  const { content } = await readSiteContent("footer");
+  const { brand, groups, description, copyright, bottomText, creditText, creditHref } = content;
+
   return (
-    <footer className="footer">
+    <footer className="footer" id="about">
       <div className="container footer-grid">
         <div>
-          <Link href="/" className="footer-brand">
-            <img className="brand-logo brand-logo-footer" src="/logo-horizontal.png" alt="EduRank Odisha" />
-          </Link>
-          <p>Smart tools, trusted rankings, and career guidance for Odisha students.</p>
+          <SiteContentLink href={brand.href} className="footer-brand" label={brand.name}>
+            {brand.logoUrl ? <img className="brand-logo brand-logo-footer" src={brand.logoUrl} alt={brand.name} /> : brand.name}
+          </SiteContentLink>
+          {description && <p>{description}</p>}
         </div>
-        <div>
-          <h4>Rankings</h4>
-          <Link href="/rankings">Top Colleges</Link>
-          <Link href="/rankings?type=GOVERNMENT">Government Colleges</Link>
-          <Link href="/rankings?type=PRIVATE">Private Colleges</Link>
-        </div>
-        <div>
-          <h4>Tools</h4>
-          <Link href="/tools">CGPA Calculator</Link>
-          <Link href="/tools">SGPA Calculator</Link>
-          <Link href="/tools">Resume Builder</Link>
-        </div>
-        <div>
-          <h4>Company</h4>
-          <Link href="/#about">About</Link>
-          <Link href="/#contact">Contact</Link>
-          <Link href="/articles">Articles</Link>
-          <Link href="/sitemap">Sitemap</Link>
-        </div>
+        {groups.map(({ heading, links }, index) => (
+          <section key={index}>
+            <h4>{heading}</h4>
+            {links.map(({ label, href }, linkIndex) => <SiteContentLink key={linkIndex} href={href}>{label}</SiteContentLink>)}
+          </section>
+        ))}
       </div>
-      <div className="container footer-bottom">
-        <span>Copyright 2026 EduRank Odisha. All rights reserved.</span>
-        <span>Built for students across Odisha. | By <a href="https://www.linkedin.com/in/suresh-sethi-a71b411b1/">Suresh Sethi</a></span>
-      </div>
+      {(copyright || bottomText || creditText) && <div className="container footer-bottom">
+        {copyright && <span>{copyright}</span>}
+        {(bottomText || creditText) && <span>
+          {bottomText}{bottomText && creditText && " | "}
+          {creditText && <>By {creditHref ? <SiteContentLink href={creditHref}>{creditText}</SiteContentLink> : creditText}</>}
+        </span>}
+      </div>}
     </footer>
   );
 }

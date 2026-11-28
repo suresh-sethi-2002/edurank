@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlserver"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -26,6 +26,7 @@ model College {
   phone           String?
   admissionLink   String?
   brochureUrl     String?
+  publicInformation Json?
   
   // MEDIA
   logoEmoji       String      @default("E")
@@ -65,9 +66,37 @@ model College {
   reviews         CollegeReview[]
   placements      PlacementDetail[]
   rankings        CollegeRanking[]
+  comparisonsAsFirst  ComparisonPair[] @relation("ComparisonFirstCollege")
+  comparisonsAsSecond ComparisonPair[] @relation("ComparisonSecondCollege")
   
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
+}
+
+model ComparisonPair {
+  firstCollegeId  String
+  secondCollegeId String
+  firstCollege    College @relation("ComparisonFirstCollege", fields: [firstCollegeId], references: [id], onDelete: Cascade)
+  secondCollege   College @relation("ComparisonSecondCollege", fields: [secondCollegeId], references: [id], onDelete: Cascade)
+  selections      Int     @default(0)
+  updatedAt       DateTime @updatedAt
+
+  @@id([firstCollegeId, secondCollegeId])
+  @@index([selections, updatedAt])
+  @@index([secondCollegeId])
+}
+
+model CounsellingRequest {
+  id          String   @id @default(cuid())
+  name        String
+  mobile      String
+  course      String
+  callback    String
+  city        String?
+  message     String?
+  submittedAt DateTime @default(now())
+
+  @@index([submittedAt, id])
 }
 
 model CollegeRanking {
@@ -186,7 +215,7 @@ model AcademicTool {
   name            String
   slug            String   @unique
   description     String
-  content         String   @default("") @db.NVarChar(Max)
+  content         String   @default("")
   category        String
   icon            String
   thumbnail       String?
@@ -209,7 +238,7 @@ model Article {
   title           String
   slug            String        @unique
   excerpt         String
-  content         String        @db.NVarChar(Max)
+  content         String
   category        String
   authorName      String
   status          String        @default("DRAFT")
@@ -223,8 +252,32 @@ model Article {
   isActive        Boolean       @default(true)
   publishedAt     DateTime?
   tags            String?
+  examApplications Exam[] @relation("ExamApplicationArticle")
+  examInformation  Exam[] @relation("ExamInfoArticle")
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+}
+
+model Exam {
+  id                    String   @id @default(cuid())
+  name                  String
+  mode                  String
+  examDate              DateTime? @db.Date
+  level                 String
+  logoUrl               String?
+  participatingColleges Int?
+  applicationArticleId  String?
+  infoArticleId         String?
+  applicationArticle    Article? @relation("ExamApplicationArticle", fields: [applicationArticleId], references: [id], onDelete: SetNull)
+  infoArticle           Article? @relation("ExamInfoArticle", fields: [infoArticleId], references: [id], onDelete: SetNull)
+  isPublished           Boolean  @default(false)
+  sortOrder             Int      @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([isPublished, sortOrder, examDate])
+  @@index([applicationArticleId])
+  @@index([infoArticleId])
 }
 
 model Category {

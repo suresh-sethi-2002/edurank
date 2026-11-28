@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { isFieldTooLongError } from "./long-form-content";
+import { Prisma } from "@prisma/client";
 
 export function databaseWriteErrorResponse(error: unknown) {
-  if (isFieldTooLongError(error)) {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2000") {
     return NextResponse.json(
       {
-        error: "One of the fields is too long for the database column. The app tried to enable long-form content automatically, but the database user may not have permission to alter tables. Run scripts/enable-long-form-content.sql on the SQL Server database."
+        error: "One of the fields is too long for the database column."
       },
       { status: 400 }
     );

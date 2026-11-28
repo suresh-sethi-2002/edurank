@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { College, Course } from "@prisma/client";
+import { comparisonHref } from "@/lib/college-compare";
 
 export function CollegeCard({ college, courses }: { college: College; courses?: Course[] }) {
   return (
     <div className="card college-card" style={{ display: "flex", flexDirection: "column", overflow: "hidden", transition: "transform 0.2s", ":hover": { transform: "translateY(-4px)" } } as any}>
       <div style={{ position: "relative", height: "160px", background: college.bannerUrl ? `url(${college.bannerUrl}) center/cover` : "#f3f4f6" }}>
-        <div style={{ position: "absolute", top: 12, left: 12, background: "var(--accent)", color: "white", padding: "4px 8px", borderRadius: 4, fontWeight: "bold", fontSize: 14 }}>
+        {college.showInRanking && college.rank > 0 && <div style={{ position: "absolute", top: 12, left: 12, background: "var(--primary)", color: "var(--action-text)", padding: "4px 8px", borderRadius: 4, fontWeight: "bold", fontSize: 14 }}>
           #{college.rank} ERO Rank
-        </div>
+        </div>}
         {college.isFeatured && (
-          <div style={{ position: "absolute", top: 12, right: 12, background: "var(--success)", color: "white", padding: "4px 8px", borderRadius: 4, fontWeight: "bold", fontSize: 12 }}>
+          <div style={{ position: "absolute", top: 12, right: 12, background: "var(--success)", color: "var(--action-text)", padding: "4px 8px", borderRadius: 4, fontWeight: "bold", fontSize: 12 }}>
             Featured
           </div>
         )}
@@ -35,9 +36,9 @@ export function CollegeCard({ college, courses }: { college: College; courses?: 
         </div>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
-          <span className="badge" style={{ background: "#e0f2fe", color: "#0369a1" }}>{college.type}</span>
-          {college.autonomous && <span className="badge" style={{ background: "#fef3c7", color: "#b45309" }}>Autonomous</span>}
-          {college.naacGrade && <span className="badge" style={{ background: "#dcfce7", color: "#15803d" }}>NAAC {college.naacGrade}</span>}
+          <span className="badge">{college.type}</span>
+          {college.autonomous && <span className="badge badge-orange">Autonomous</span>}
+          {college.naacGrade && <span className="badge badge-green">NAAC {college.naacGrade}</span>}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16, fontSize: 13 }}>
@@ -55,7 +56,7 @@ export function CollegeCard({ college, courses }: { college: College; courses?: 
           </div>
           <div>
             <div style={{ color: "var(--muted)", marginBottom: 2 }}>Score</div>
-            <div style={{ fontWeight: 600, color: "var(--accent)" }}>{college.rankingScore.toFixed(1)} / 100</div>
+            <div style={{ fontWeight: 600, color: "var(--accent-ink)" }}>{college.rankingScore.toFixed(1)} / 100</div>
           </div>
         </div>
 
@@ -66,9 +67,12 @@ export function CollegeCard({ college, courses }: { college: College; courses?: 
           </div>
         )}
 
-        <div style={{ marginTop: "auto", paddingTop: 16, borderTop: "1px solid #f3f4f6", display: "flex", gap: 12 }}>
+        <div style={{ marginTop: "auto", paddingTop: 16, borderTop: "1px solid #f3f4f6", display: "flex", flexWrap: "wrap", gap: 12 }}>
           <Link href={`/colleges/${college.slug}`} className="btn btn-primary" style={{ flex: 1, textAlign: "center", padding: "8px 12px" }}>
             View Details
+          </Link>
+          <Link className="btn btn-outline" href={comparisonHref([{ slug: college.slug }])} aria-label={`Compare ${college.name}`}>
+            Compare
           </Link>
           {college.admissionLink && (
             <a href={college.admissionLink} target="_blank" rel="noopener noreferrer" className="btn btn-outline" style={{ flex: 1, textAlign: "center", padding: "8px 12px" }}>

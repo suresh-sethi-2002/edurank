@@ -16,6 +16,8 @@ export function AdminNav() {
         <span style={{ color: "#9ca3af", fontSize: 12 }}>EduRank Odisha</span>
       </div>
       <Link href="/admin">Dashboard</Link>
+      <Link href="/admin/counselling">Counselling Requests</Link>
+      <Link href="/admin/exams">Manage Exams</Link>
       
       <div style={{ marginTop: 24, marginBottom: 8, fontSize: 12, fontWeight: 600, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }}>College Portal</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingLeft: 12, borderLeft: "2px solid #eee" }}>
@@ -42,6 +44,7 @@ export function AdminNav() {
       </div>
 
       <div style={{ marginTop: 16 }}>
+        <Link href="/admin/site-content">Site Content</Link>
         <Link href="/admin/settings">Site Settings</Link>
         <Link href="/admin/users">Admin Users</Link>
       </div>

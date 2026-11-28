@@ -1,9 +1,8 @@
-import Link from "next/link";
+import { ArticleCard } from "@/components/ArticleCard";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { prisma } from "@/lib/db";
 import { buildMetadata } from "@/lib/seo";
-import { formatDate } from "@/lib/format";
 
 export const metadata = buildMetadata({
   path: "/articles",
@@ -31,23 +30,7 @@ export default async function ArticlesPage() {
         </section>
         <section className="section">
           <div className="container grid-3">
-            {articles.map((article) => (
-              <Link className="article-card" href={`/articles/${article.slug}`} key={article.id}>
-                <div className="article-art">
-                  {article.coverImage ? (
-                    <img alt="" src={article.coverImage} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
-                  ) : (
-                    <span className="article-icon">{article.category.slice(0, 1)}</span>
-                  )}
-                </div>
-                <div className="article-card-body">
-                  <span className="badge badge-blue">{article.category}</span>
-                  <h3>{article.title}</h3>
-                  <p className="muted">{article.excerpt}</p>
-                  <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{formatDate(article.publishedAt)}</p>
-                </div>
-              </Link>
-            ))}
+            {articles.map((article) => <ArticleCard article={article} key={article.id} />)}
           </div>
         </section>
       </main>

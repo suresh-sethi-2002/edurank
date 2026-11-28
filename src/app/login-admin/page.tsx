@@ -2,13 +2,17 @@ import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 
 export const metadata = {
-  title: "Admin Login"
+  title: "Admin Login",
+  robots: {
+    index: false,
+    follow: false
+  }
 };
 
 export default async function AdminLoginPage({
   searchParams
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; passwordReset?: string }>;
 }) {
   const params = await searchParams;
   const admin = await getCurrentAdmin();
@@ -23,6 +27,7 @@ export default async function AdminLoginPage({
           <p className="muted">Only active administrator accounts can access the dashboard.</p>
         </div>
         {params.error && <p className="auth-error">Invalid email or password.</p>}
+        {params.passwordReset === "1" && <p role="status">Password reset. Sign in with your new password.</p>}
         <input type="hidden" name="next" value={params.next || "/admin"} />
         <label className="form-field">
           <span>Email</span>

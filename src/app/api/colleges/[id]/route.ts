@@ -31,12 +31,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   }
   
   const { courses, placements, facilities, gallery } = payload;
+  const { faqs, ...collegeData } = parsed.data;
 
   // We do simple cascading replacements for demo purposes
   const college = await prisma.college.update({
     where: { id },
     data: {
-      ...withSlug(parsed.data),
+      ...withSlug(collegeData),
+      ...(faqs ? { faqs: { deleteMany: {}, create: faqs } } : {}),
       
       ...(courses ? {
         courses: { deleteMany: {}, create: courses.map((c: any) => ({ name: c.name, duration: c.duration, fees: c.fees, eligibility: c.eligibility, seats: c.seats })) }

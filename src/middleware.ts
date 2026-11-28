@@ -21,6 +21,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/newsletter") ||
     pathname.startsWith("/api/health") ||
     pathname.startsWith("/api/errors") ||
+    pathname === "/api/search" ||
+    pathname === "/api/counselling" ||
+    pathname === "/api/comparison-selection" ||
     isAuthApi;
   const protectsApi = pathname.startsWith("/api") && !isPublicApi;
 

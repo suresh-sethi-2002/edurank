@@ -4,15 +4,19 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+if (-not $env:PGDATABASE -or -not $env:PGUSER) {
+  throw "Set PGDATABASE and PGUSER for the PostgreSQL backup."
+}
+$pgDump = Get-Command pg_dump -CommandType Application
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $target = Join-Path $BackupRoot $timestamp
-$dbPath = Join-Path (Get-Location) "prisma\dev.db"
-$uploadsPath = Join-Path (Get-Location) "public\uploads"
+$uploadsPath = Join-Path $PSScriptRoot "..\public\uploads"
 
-New-Item -ItemType Directory -Force -Path $target | Out-Null
+New-Item -ItemType Directory -Path $target | Out-Null
 
-if (Test-Path $dbPath) {
-  Copy-Item -LiteralPath $dbPath -Destination (Join-Path $target "dev.db") -Force
+& $pgDump.Source --no-password --format=custom --file (Join-Path $target "edurank.dump")
+if ($LASTEXITCODE -ne 0) {
+  throw "PostgreSQL backup failed with exit code $LASTEXITCODE. Discard the incomplete backup at $target."
 }
 
 if (Test-Path $uploadsPath) {
