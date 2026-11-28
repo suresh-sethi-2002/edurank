@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const defaultSeo = {
-  title: "EduRank Odisha - Best Colleges, Rankings, Tools and Career Guides",
+  title: "Study Odisha - Best Colleges, Rankings, Tools and Career Guides",
   description:
-    "Compare top colleges in Odisha, use free academic tools, and read career guides for students.",
-  siteName: "EduRank Odisha"
+    "Compare top colleges in Odisha, use free academic tools, and read career guides for students on Study Odisha.",
+  siteName: "Study Odisha"
 };
 
 export function absoluteUrl(path = "/") {

@@ -155,7 +155,7 @@ export default async function RankingFilterPage({
               {colleges.length === 0 && (
                 <div className="card directory-empty">
                   <h2>No colleges currently published under this category</h2>
-                  <p>Check back soon as more college profiles and academic departments are added to EduRank.</p>
+                  <p>Check back soon as more college profiles and academic departments are added to Study Odisha.</p>
                   <Link href="/rankings" className="btn btn-primary" style={{ marginTop: 16 }}>
                     Browse All Colleges
                   </Link>

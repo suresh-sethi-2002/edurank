@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildMetadata({
     path: `/colleges/${college.slug}`,
     title: `${college.name} Ranking, Fees, Courses and Placement`,
-    description: `Explore ${college.name} in ${college.city}, including its EduRank ranking, courses, fees, placements, and admission information.`
+    description: `Explore ${college.name} in ${college.city}, including its Study Odisha ranking, courses, fees, placements, and admission information.`
   });
 }
 
@@ -146,7 +146,7 @@ export default async function CollegePage({ params }: { params: Promise<{ slug: 
                   {college.type && <span>{college.type}</span>}
                   {college.autonomous && <span>Autonomous</span>}
                   {college.naacGrade && <span>NAAC {college.naacGrade}</span>}
-                  {college.showInRanking && college.rank > 0 && <span>EduRank #{college.rank} · {college.rankingYear}</span>}
+                  {college.showInRanking && college.rank > 0 && <span>Study Odisha #{college.rank} · {college.rankingYear}</span>}
                 </div>
               </div>
               {rating !== undefined && (

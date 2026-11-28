@@ -170,7 +170,7 @@ export default async function StaticComparisonPage({
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
                   <span className="badge badge-blue">{c1.type}</span>
                   {c1.naacGrade && <span className="badge badge-green">NAAC {c1.naacGrade}</span>}
-                  {c1.showInRanking && c1.rank > 0 && <span className="badge badge-orange">EduRank #{c1.rank}</span>}
+                  {c1.showInRanking && c1.rank > 0 && <span className="badge badge-orange">Study Odisha #{c1.rank}</span>}
                 </div>
                 <div style={{ marginTop: 14 }}>
                   <Link href={`/colleges/${c1.slug}`} className="btn btn-outline" style={{ width: "100%", justifyContent: "center" }}>
@@ -190,7 +190,7 @@ export default async function StaticComparisonPage({
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
                   <span className="badge badge-blue">{c2.type}</span>
                   {c2.naacGrade && <span className="badge badge-green">NAAC {c2.naacGrade}</span>}
-                  {c2.showInRanking && c2.rank > 0 && <span className="badge badge-orange">EduRank #{c2.rank}</span>}
+                  {c2.showInRanking && c2.rank > 0 && <span className="badge badge-orange">Study Odisha #{c2.rank}</span>}
                 </div>
                 <div style={{ marginTop: 14 }}>
                   <Link href={`/colleges/${c2.slug}`} className="btn btn-outline" style={{ width: "100%", justifyContent: "center" }}>

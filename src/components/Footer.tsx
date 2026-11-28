@@ -9,8 +9,10 @@ export async function Footer() {
     <footer className="footer" id="about">
       <div className="container footer-grid">
         <div>
-          <SiteContentLink href={brand.href} className="footer-brand" label={brand.name}>
-            {brand.logoUrl ? <img className="brand-logo brand-logo-footer" src={brand.logoUrl} alt={brand.name} /> : brand.name}
+          <SiteContentLink href={brand.href} className="footer-brand" label="Study Odisha">
+            <span className="brand-text">
+              Study <span className="brand-accent">Odisha</span>
+            </span>
           </SiteContentLink>
           {description && <p>{description}</p>}
         </div>

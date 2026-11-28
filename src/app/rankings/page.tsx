@@ -57,7 +57,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
         <section className="directory-heading">
           <div className="container">
             <h1>{title}</h1>
-            <p>{course ? "See colleges with this course or its branches in the EduRank catalogue." : "Explore and compare published college profiles and EduRank rankings."}</p>
+            <p>{course ? "See colleges with this course or its branches in the Study Odisha catalogue." : "Explore and compare published college profiles and Study Odisha rankings."}</p>
           </div>
         </section>
         <section className="section">
@@ -79,8 +79,8 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
                   <option value="">All states</option><option>Odisha</option>
                 </select></label>
                 <label>Sort by<select className="form-select" name="sort" defaultValue={sort || "rank"}>
-                  <option value="rank">EduRank rank</option>
-                  <option value="score">EduRank score</option>
+                  <option value="rank">Study Odisha rank</option>
+                  <option value="score">Study Odisha score</option>
                   <option value="rating">Overall rating</option>
                 </select></label>
                 <button className="btn btn-primary" type="submit">Apply filters</button>

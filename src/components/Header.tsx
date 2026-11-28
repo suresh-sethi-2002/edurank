@@ -12,8 +12,10 @@ export async function Header() {
   return (
     <header className="nav">
       <div className="nav-inner">
-        <SiteContentLink href={brand.href} className="logo" label={brand.name}>
-          {brand.logoUrl ? <img className="brand-logo brand-logo-header" src={brand.logoUrl} alt={brand.name} /> : <span className="nav-brand-text">{brand.name}</span>}
+        <SiteContentLink href={brand.href} className="logo" label="Study Odisha">
+          <span className="brand-text">
+            Study <span className="brand-accent">Odisha</span>
+          </span>
         </SiteContentLink>
         <nav className="nav-links" aria-label="Main navigation">
           {links.length > 0 && <>

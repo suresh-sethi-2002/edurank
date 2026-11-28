@@ -13,7 +13,7 @@ export function AdminNav() {
     <aside className="admin-sidebar">
       <div style={{ borderBottom: "1px solid rgb(255 255 255 / 10%)", marginBottom: 16, padding: "0 12px 16px" }}>
         <strong style={{ color: "white", display: "block" }}>Admin Panel</strong>
-        <span style={{ color: "#9ca3af", fontSize: 12 }}>EduRank Odisha</span>
+        <span style={{ color: "#9ca3af", fontSize: 12 }}>Study Odisha</span>
       </div>
       <Link href="/admin">Dashboard</Link>
       <Link href="/admin/counselling">Counselling Requests</Link>

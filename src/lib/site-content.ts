@@ -41,11 +41,11 @@ const pageSchema = z.object({
 const termsSchema = pageSchema.extend({ advertisingTerms: body });
 
 export const builtInPages = {
-  about: { label: "About", path: "/about", metaTitle: "About EduRank Odisha" },
-  contact: { label: "Contact", path: "/contact", metaTitle: "Contact us | EduRank Odisha" },
-  terms: { label: "Terms and conditions", path: "/terms", metaTitle: "Terms and conditions | EduRank Odisha" },
-  privacy: { label: "Privacy policy", path: "/privacy", metaTitle: "Privacy policy | EduRank Odisha" },
-  advertise: { label: "Advertising policy", path: "/advertise", metaTitle: "Advertise | EduRank Odisha" }
+  about: { label: "About", path: "/about", metaTitle: "About Study Odisha" },
+  contact: { label: "Contact", path: "/contact", metaTitle: "Contact us | Study Odisha" },
+  terms: { label: "Terms and conditions", path: "/terms", metaTitle: "Terms and conditions | Study Odisha" },
+  privacy: { label: "Privacy policy", path: "/privacy", metaTitle: "Privacy policy | Study Odisha" },
+  advertise: { label: "Advertising policy", path: "/advertise", metaTitle: "Advertise | Study Odisha" }
 } as const;
 
 export const siteContentSchemas = {
@@ -63,7 +63,7 @@ export function isSiteSection(value: unknown): value is SiteSection {
   return typeof value === "string" && Object.hasOwn(siteContentSchemas, value);
 }
 
-const defaultBrand = { name: "EduRank Odisha", href: "/", logoUrl: "/logo2.png" };
+const defaultBrand = { name: "Study Odisha", href: "/", logoUrl: "" };
 
 export const siteContentDefaults: SiteContent = {
   header: {
@@ -91,14 +91,14 @@ export const siteContentDefaults: SiteContent = {
         { label: "Articles", href: "/articles" }, { label: "Sitemap", href: "/sitemap" }
       ] }
     ],
-    copyright: "Copyright 2026 EduRank Odisha. All rights reserved.",
+    copyright: "Copyright 2026 Study Odisha. All rights reserved.",
     bottomText: "Built for students across Odisha.",
     creditText: "Suresh Sethi",
     creditHref: "https://www.linkedin.com/in/suresh-sethi-a71b411b1/"
   },
   about: {
-    title: "About EduRank Odisha",
-    sections: [{ heading: "", body: "EduRank Odisha helps students find colleges and courses across Odisha, compare institutions, and explore admissions and career options.\n\nCollege profiles collect course, fee, placement, and campus details in one place. The comparison tool puts those details side by side." }],
+    title: "About Study Odisha",
+    sections: [{ heading: "", body: "Study Odisha helps students find colleges and courses across Odisha, compare institutions, and explore admissions and career options.\n\nCollege profiles collect course, fee, placement, and campus details in one place. The comparison tool puts those details side by side." }],
     links: []
   },
   contact: {
@@ -108,18 +108,18 @@ export const siteContentDefaults: SiteContent = {
   },
   terms: {
     title: "Terms and conditions",
-    sections: [{ heading: "", body: "EduRank Odisha’s terms and conditions will be published here." }],
+    sections: [{ heading: "", body: "Study Odisha’s terms and conditions will be published here." }],
     links: [],
     advertisingTerms: "Advertising terms will be published here when advertising opens."
   },
   privacy: {
     title: "Privacy policy",
-    sections: [{ heading: "", body: "The full privacy policy will be published here. Counselling requests include the contact and course details you submit, which the EduRank Odisha team can view to respond to your request." }],
+    sections: [{ heading: "", body: "The full privacy policy will be published here. Counselling requests include the contact and course details you submit, which the Study Odisha team can view to respond to your request." }],
     links: []
   },
   advertise: {
-    title: "Advertise with EduRank Odisha",
-    sections: [{ heading: "", body: "Details about advertising on EduRank Odisha will be published here when advertising opens." }],
+    title: "Advertise with Study Odisha",
+    sections: [{ heading: "", body: "Details about advertising on Study Odisha will be published here when advertising opens." }],
     links: [{ label: "Advertising terms", href: "/terms#advertising" }]
   }
 };

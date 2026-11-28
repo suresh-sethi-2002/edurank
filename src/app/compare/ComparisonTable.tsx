@@ -139,7 +139,7 @@ const groups: { title: string; rows: ComparisonRow[] }[] = [
       { label: "Institute type", value: ({ college }) => college.type },
       { label: "NAAC grade", value: ({ college }) => college.naacGrade },
       { label: "Affiliation and approval", value: ({ college }) => join([college.affiliatedTo, college.approvedBy]) },
-      { label: "EduRank Odisha", value: ({ college }) => college.showInRanking && college.rank > 0 ? `#${college.rank} · ${college.rankingYear}` : null },
+      { label: "Study Odisha", value: ({ college }) => college.showInRanking && college.rank > 0 ? `#${college.rank} · ${college.rankingYear}` : null },
       {
         label: "External rankings",
         value: ({ information }) => records(information.rankings ?? [], (row) => ({

@@ -7,7 +7,7 @@ import { readSiteContent } from "@/lib/site-content-store";
 
 export async function informationPageMetadata(page: BuiltInPage) {
   const { content } = await readSiteContent(page);
-  const title = content.title === siteContentDefaults[page].title ? builtInPages[page].metaTitle : `${content.title} | EduRank Odisha`;
+  const title = content.title === siteContentDefaults[page].title ? builtInPages[page].metaTitle : `${content.title} | Study Odisha`;
   return { title };
 }
 

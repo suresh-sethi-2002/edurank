@@ -97,6 +97,22 @@ p {
   gap: 10px;
 }
 
+.brand-text {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--heading);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.brand-text .brand-accent {
+  color: var(--accent);
+}
+
 .brand-logo {
   display: block;
   height: auto;

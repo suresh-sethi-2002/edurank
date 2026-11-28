@@ -68,7 +68,7 @@ export function CounsellingForm({ inline = false }: { inline?: boolean }) {
             <label className="counselling-message">What would you like help with? (optional)<textarea name="message" className="form-textarea" maxLength={500} rows={3} /></label>
           </div>
           <label className="counselling-consent"><input name="consent" type="checkbox" required />
-            <span>I agree that EduRank Odisha may call me about this request. <Link href="/privacy">Privacy</Link></span>
+            <span>I agree that Study Odisha may call me about this request. <Link href="/privacy">Privacy</Link></span>
           </label>
           {error && <p className="counselling-error" role="alert">{error}</p>}
           <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Sending…" : "Request callback"}</button>

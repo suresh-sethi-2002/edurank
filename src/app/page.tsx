@@ -18,7 +18,7 @@ import { absoluteUrl, buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
   path: "/",
   title: "Find Colleges, Courses and Counselling in Odisha",
-  description: "Find Odisha colleges by course, see EduRank rankings and fees, compare colleges, and request a counselling callback."
+  description: "Find Odisha colleges by course, see Study Odisha rankings and fees, compare colleges, and request a counselling callback."
 });
 
 export const dynamic = "force-dynamic";
@@ -86,7 +86,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="home-rankings" id="top-colleges" aria-labelledby="top-colleges-heading">
           <div className="container home-section">
             <div className="home-section-heading">
-              <div><h2 id="top-colleges-heading">Top 10 colleges in Odisha</h2><p>{course ? `Showing colleges offering ${course}.` : "Browse by EduRank rank or choose a course."}</p></div>
+              <div><h2 id="top-colleges-heading">Top 10 colleges in Odisha</h2><p>{course ? `Showing colleges offering ${course}.` : "Browse by Study Odisha rank or choose a course."}</p></div>
               <Link className="btn btn-outline" href={course ? courseRankingsHref(course) : "/rankings?state=Odisha&sort=rank"}>View all colleges</Link>
             </div>
             <nav className="home-course-filters" aria-label="Filter the top 10 colleges by course">
@@ -99,7 +99,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </nav>
             {colleges.length ? <div className="home-rank-table" role="region" aria-label="Top colleges ranking table" tabIndex={0}>
               <table>
-                <thead><tr><th scope="col">EduRank</th><th scope="col">College</th><th scope="col">Ranking highlights</th><th scope="col">Annual fees</th></tr></thead>
+                <thead><tr><th scope="col">Rank</th><th scope="col">College</th><th scope="col">Ranking highlights</th><th scope="col">Annual fees</th></tr></thead>
                 <tbody>
                   {colleges.map((college) => {
                     const info = collegeInformationSchema.safeParse(college.publicInformation);

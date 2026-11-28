@@ -21,7 +21,7 @@ export const staticFilterSlugs: Record<string, Omit<RankingFilterInfo, "slug">> 
     h1: "Top Engineering (B.Tech) Colleges in Odisha",
     description: "Compare the leading engineering institutes and universities in Odisha offering B.Tech and M.Tech programs with verified placement statistics and fees.",
     metaTitle: "Top B.Tech Colleges in Odisha - Rankings, Fees & Placements",
-    metaDescription: "Find and compare the top B.Tech and engineering colleges in Odisha. View EduRank rankings, fee structures, cutoff scores, and placement statistics.",
+    metaDescription: "Find and compare the top B.Tech and engineering colleges in Odisha. View Study Odisha rankings, fee structures, cutoff scores, and placement statistics.",
     where: {
       isPublished: true,
       courses: {
@@ -41,7 +41,7 @@ export const staticFilterSlugs: Record<string, Omit<RankingFilterInfo, "slug">> 
     h1: "Top B.Tech Colleges in Odisha",
     description: "Explore the best B.Tech colleges across Odisha offering Computer Science, Electrical, Mechanical, and Civil engineering branches.",
     metaTitle: "Top B.Tech Colleges in Odisha - Rankings, Fees & Admissions",
-    metaDescription: "Explore the best B.Tech colleges in Odisha with EduRank rankings, accreditation grades, tuition fees, and placements.",
+    metaDescription: "Explore the best B.Tech colleges in Odisha with Study Odisha rankings, accreditation grades, tuition fees, and placements.",
     where: {
       isPublished: true,
       courses: { some: { name: { contains: "B.Tech", mode: "insensitive" } } }
@@ -74,7 +74,7 @@ export const staticFilterSlugs: Record<string, Omit<RankingFilterInfo, "slug">> 
     h1: "Top Medical Colleges in Odisha",
     description: "Browse recognized medical colleges and health science institutes across Odisha with entrance criteria and hospital facilities.",
     metaTitle: "Top Medical Colleges in Odisha - Rankings & Seat Matrix",
-    metaDescription: "Find top medical colleges in Odisha. Check government vs private seat allocations, fees, and EduRank rankings.",
+    metaDescription: "Find top medical colleges in Odisha. Check government vs private seat allocations, fees, and Study Odisha rankings.",
     where: {
       isPublished: true,
       courses: {
@@ -121,7 +121,7 @@ export const staticFilterSlugs: Record<string, Omit<RankingFilterInfo, "slug">> 
     h1: "Top B.Sc Colleges in Odisha",
     description: "Browse undergraduate Bachelor of Science colleges in Odisha offering physics, chemistry, biology, math, and healthcare programs.",
     metaTitle: "Top B.Sc Colleges in Odisha - Rankings, Fees & Specializations",
-    metaDescription: "Find the best Bachelor of Science (B.Sc) colleges in Odisha. Compare specializations, admission eligibility, and EduRank rankings.",
+    metaDescription: "Find the best Bachelor of Science (B.Sc) colleges in Odisha. Compare specializations, admission eligibility, and Study Odisha rankings.",
     where: {
       isPublished: true,
       courses: { some: { name: { contains: "B.Sc", mode: "insensitive" } } }
@@ -225,7 +225,7 @@ export const staticFilterSlugs: Record<string, Omit<RankingFilterInfo, "slug">> 
     h1: "Top Colleges in Sambalpur",
     description: "Explore reputed universities and medical colleges in Sambalpur, western Odisha's primary educational destination.",
     metaTitle: "Top Colleges in Sambalpur - Rankings & Courses",
-    metaDescription: "Find colleges and universities in Sambalpur, Odisha. Compare degrees, admission process, and EduRank rankings.",
+    metaDescription: "Find colleges and universities in Sambalpur, Odisha. Compare degrees, admission process, and Study Odisha rankings.",
     where: {
       isPublished: true,
       city: { equals: "Sambalpur", mode: "insensitive" }
@@ -251,7 +251,7 @@ export const staticFilterSlugs: Record<string, Omit<RankingFilterInfo, "slug">> 
     h1: "Top Colleges in Balasore",
     description: "Find government and private degree colleges in Balasore, northern Odisha with course listings and fees.",
     metaTitle: "Top Colleges in Balasore - Rankings & Admissions",
-    metaDescription: "Explore accredited colleges and degree institutions in Balasore, Odisha with EduRank rankings.",
+    metaDescription: "Explore accredited colleges and degree institutions in Balasore, Odisha with Study Odisha rankings.",
     where: {
       isPublished: true,
       city: { equals: "Balasore", mode: "insensitive" }
@@ -292,7 +292,7 @@ export async function resolveRankingFilter(filterSlug: string): Promise<RankingF
       name: courseName,
       title: `Top Colleges Offering ${courseName} in Odisha`,
       h1: `Colleges Offering ${courseName} in Odisha`,
-      description: `Explore published Odisha colleges and universities offering ${courseName} with fees, eligibility, and EduRank rankings.`,
+      description: `Explore published Odisha colleges and universities offering ${courseName} with fees, eligibility, and Study Odisha rankings.`,
       metaTitle: `Top Colleges for ${courseName} in Odisha - Rankings & Fees`,
       metaDescription: `Find Odisha colleges offering ${courseName}. Compare fees, seat intake, placement records, and accreditation.`,
       where: {
@@ -322,7 +322,7 @@ export async function resolveRankingFilter(filterSlug: string): Promise<RankingF
       name: cityName,
       title: `Top Colleges in ${cityName}`,
       h1: `Top Colleges in ${cityName}`,
-      description: `Browse colleges and universities located in ${cityName}, Odisha with verified EduRank rankings and course details.`,
+      description: `Browse colleges and universities located in ${cityName}, Odisha with verified Study Odisha rankings and course details.`,
       metaTitle: `Top Colleges in ${cityName} - Rankings, Courses & Fees`,
       metaDescription: `Discover and compare top colleges in ${cityName}, Odisha. View available courses, fees, placements, and ratings.`,
       where: {

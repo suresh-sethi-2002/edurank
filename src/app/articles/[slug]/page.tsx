@@ -37,11 +37,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           author: { "@type": "Person", name: article.authorName },
           publisher: {
             "@type": "Organization",
-            name: "EduRank Odisha",
+            name: "Study Odisha",
             url: absoluteUrl("/"),
             logo: {
               "@type": "ImageObject",
-              url: absoluteUrl("/logo2.png")
+              url: absoluteUrl("/icon.png")
             }
           },
           datePublished: article.publishedAt?.toISOString(),

@@ -1,4 +1,4 @@
-# EduRank Odisha
+# Study Odisha
 
 Full-stack education portal for college rankings, academic tools, articles, and admin publishing.
 

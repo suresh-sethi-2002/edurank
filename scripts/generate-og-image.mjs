@@ -20,7 +20,7 @@ const svg = `
   <rect x="100" y="90" width="220" height="40" rx="20" fill="#f97316" opacity="0.2" />
   <text x="210" y="116" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#fb923c" text-anchor="middle">ODISHA EDUCATION PORTAL</text>
   
-  <text x="100" y="220" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="#ffffff">EduRank Odisha</text>
+  <text x="100" y="220" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="#ffffff">Study Odisha</text>
   
   <text x="100" y="300" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="600" fill="url(#accent)">Top Colleges, Rankings, Cutoffs &amp; Tools</text>
   
@@ -34,7 +34,7 @@ const svg = `
   <circle cx="630" cy="513" r="4" fill="#64748b" />
   <text x="660" y="520" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">Smart Academic Tools</text>
   
-  <text x="1100" y="520" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#f97316" text-anchor="end">edurankodisha.in</text>
+  <text x="1100" y="520" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#f97316" text-anchor="end">studyodisha.in</text>
 </svg>
 `;
 

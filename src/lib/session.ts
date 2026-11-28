@@ -2,7 +2,7 @@ import "@/lib/env";
 
 const encoder = new TextEncoder();
 
-const SESSION_COOKIE = "edurank_admin_session";
+const SESSION_COOKIE = "study_odisha_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8;
 
 function base64UrlEncode(input: string | ArrayBuffer) {

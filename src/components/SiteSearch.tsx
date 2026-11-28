@@ -96,7 +96,7 @@ export function SiteSearch({ variant, prompt = "Find colleges, tools and article
         onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div className="site-search-panel">
           <div className="site-search-heading">
-            <h2 id={`${id}-title`}>Search EduRank</h2>
+            <h2 id={`${id}-title`}>Search Study Odisha</h2>
             <button type="button" className="site-search-close" aria-label="Close search" onClick={() => dialog.current?.close()}>×</button>
           </div>
           <form className="site-search-form" onSubmit={submit} role="search">

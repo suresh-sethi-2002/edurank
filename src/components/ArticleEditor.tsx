@@ -37,7 +37,7 @@ export function ArticleEditor({ initialArticle, categories = [], tags = [] }: { 
     excerpt: "",
     content: "<p>Write your article content here...</p>",
     category: "",
-    authorName: "EduRank Editorial",
+    authorName: "Study Odisha Editorial",
     status: "DRAFT",
     coverIcon: "BookOpen",
     coverImage: "",

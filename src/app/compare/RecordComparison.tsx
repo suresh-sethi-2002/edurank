@@ -6,7 +6,7 @@ export function RecordComparison({ slugs }: { slugs: string[] }) {
   useEffect(() => {
     const colleges = [...new Set(slugs)].sort();
     const pairs = colleges.flatMap((first, index) => colleges.slice(index + 1).map((second) => [first, second]));
-    const storageKey = (pair: string[]) => `edurank:compared:${pair.join(":")}`;
+    const storageKey = (pair: string[]) => `study_odisha:compared:${pair.join(":")}`;
 
     try {
       const pending = pairs.filter((pair) => !sessionStorage.getItem(storageKey(pair)));

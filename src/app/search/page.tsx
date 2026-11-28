@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { findSearchResults } from "@/lib/search";
 import { maxSearchLength, normalizeSearchQuery, searchHref, searchKinds, searchLabels } from "@/lib/search-shared";
 
-export const metadata = { title: "Search | EduRank Odisha", robots: { index: false, follow: true } };
+export const metadata = { title: "Search | Study Odisha", robots: { index: false, follow: true } };
 export const dynamic = "force-dynamic";
 
 export default async function SearchPage({ searchParams }: {
@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: {
     <>
       <Header />
       <main className="container site-search-page">
-        <h1>Search EduRank</h1>
+        <h1>Search Study Odisha</h1>
         <form action="/search" role="search" className="site-search-form">
           {kind && <input type="hidden" name="type" value={kind} />}
           <label className="site-search-field">

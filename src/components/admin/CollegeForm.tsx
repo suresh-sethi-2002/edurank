@@ -293,11 +293,11 @@ export function CollegeForm({ initialData }: { initialData?: any }) {
         {activeTab === "Ranking" && (
           <div className="form-grid">
             <label className="form-field">
-              <span>EduRank Odisha Rank</span>
+              <span>Study Odisha Rank</span>
               <input className="form-input" type="number" value={formData.rank} onChange={(e) => setFormData({ ...formData, rank: e.target.value })} />
             </label>
             <label className="form-field">
-              <span>EduRank Odisha Score (Out of 100)</span>
+              <span>Study Odisha Score (Out of 100)</span>
               <input className="form-input" type="number" step="0.1" value={formData.rankingScore} onChange={(e) => setFormData({ ...formData, rankingScore: e.target.value })} />
             </label>
             <label className="form-field">

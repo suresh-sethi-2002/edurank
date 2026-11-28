@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata = buildMetadata({
   path: "/sitemap",
   title: "Sitemap",
-  description: "Comprehensive and automatically updated sitemap for EduRank Odisha pages, college rankings, comparisons, tools, and articles."
+  description: "Comprehensive and automatically updated sitemap for Study Odisha pages, college rankings, comparisons, tools, and articles."
 });
 
 export default async function SitemapPage() {
@@ -67,7 +67,7 @@ export default async function SitemapPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "EduRank Odisha HTML Sitemap",
+          name: "Study Odisha HTML Sitemap",
           itemListElement: listSchema.map((item, index) => ({
             "@type": "ListItem",
             position: index + 1,
