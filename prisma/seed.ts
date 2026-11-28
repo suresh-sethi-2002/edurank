@@ -253,14 +253,14 @@ async function main() {
         slug: "top-engineering-colleges-odisha",
         excerpt: "A practical guide to the best engineering colleges in Odisha by placement, fees, and academic profile.",
         content:
-          "Use ranking score, course availability, placement rate, fees, city preference, and accreditation together before shortlisting colleges. EduRank Odisha keeps the data structured so students can compare colleges quickly.",
+          "Use ranking score, course availability, placement rate, fees, city preference, and accreditation together before shortlisting colleges. Study Odisha keeps the data structured so students can compare colleges quickly.",
         category: "Rankings",
-        authorName: "EduRank Editorial",
+        authorName: "Study Odisha Editorial",
         status: "PUBLISHED",
         coverIcon: "Trophy",
         coverImage: "",
         views: 12400,
-        metaTitle: "Top Engineering Colleges in Odisha | EduRank Odisha",
+        metaTitle: "Top Engineering Colleges in Odisha | Study Odisha",
         metaDescription: "Compare top engineering colleges in Odisha by ranking score, fees, placement, accreditation, and courses.",
         metaKeywords: "engineering colleges Odisha, top colleges Odisha, college rankings",
         language: "English",
@@ -274,12 +274,12 @@ async function main() {
         content:
           "Multiply each subject grade point by credit, add all weighted points, and divide by total credits. This gives a fair credit-weighted CGPA.",
         category: "Tools Guides",
-        authorName: "EduRank Editorial",
+        authorName: "Study Odisha Editorial",
         status: "PUBLISHED",
         coverIcon: "Calculator",
         coverImage: "",
         views: 8900,
-        metaTitle: "How to Calculate CGPA | EduRank Odisha",
+        metaTitle: "How to Calculate CGPA | Study Odisha",
         metaDescription: "Step-by-step CGPA calculation guide with a free academic calculator for students.",
         metaKeywords: "CGPA calculator, calculate CGPA, academic tools",
         language: "English",
@@ -293,12 +293,12 @@ async function main() {
         content:
           "Students can explore campus placements, GATE, public sector exams, MBA, MCA-adjacent specializations, startup roles, and local technology opportunities.",
         category: "Career",
-        authorName: "EduRank Editorial",
+        authorName: "Study Odisha Editorial",
         status: "PUBLISHED",
         coverIcon: "BriefcaseBusiness",
         coverImage: "",
         views: 6700,
-        metaTitle: "Career Options After B.Tech in Odisha | EduRank Odisha",
+        metaTitle: "Career Options After B.Tech in Odisha | Study Odisha",
         metaDescription: "A student-focused guide to career paths after B.Tech for Odisha engineering graduates.",
         metaKeywords: "career after BTech, Odisha engineering jobs, higher studies",
         language: "English",
@@ -318,9 +318,9 @@ async function main() {
 
   await prisma.siteSetting.createMany({
     data: [
-      { key: "siteName", value: "EduRank Odisha" },
+      { key: "siteName", value: "Study Odisha" },
       { key: "tagline", value: "Smart Tools, Trusted Rankings & Career Guidance for Odisha Students" },
-      { key: "contactEmail", value: "contact@edurankodisha.in" },
+      { key: "contactEmail", value: "contact@studyodisha.in" },
       { key: "analyticsId", value: "" }
     ]
   });
