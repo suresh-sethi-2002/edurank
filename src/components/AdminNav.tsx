@@ -44,6 +44,7 @@ export function AdminNav() {
       </div>
 
       <div style={{ marginTop: 16 }}>
+        <Link href="/admin/files">File Management</Link>
         <Link href="/admin/site-content">Site Content</Link>
         <Link href="/admin/settings">Site Settings</Link>
         <Link href="/admin/users">Admin Users</Link>
