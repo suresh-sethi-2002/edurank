@@ -49,32 +49,48 @@ export function ArticleEditor({ initialArticle, categories = [], tags = [] }: { 
     tags: ""
   });
   const [message, setMessage] = useState("");
+  const [bannerUploading, setBannerUploading] = useState(false);
+  const [bannerError, setBannerError] = useState("");
   const bannerInputRef = useRef<HTMLInputElement>(null);
 
   function updateForm(next: Partial<ArticleForm>) {
     setForm((current) => ({ ...current, ...next }));
   }
 
-
-
   async function uploadImage(file: File) {
-    const data = new FormData();
-    data.append("file", file);
-    const response = await fetch("/api/uploads", { method: "POST", body: data });
-    if (!response.ok) {
-      setMessage("Image upload failed. Use JPG, PNG, WEBP, or GIF under 5MB.");
+    setBannerUploading(true);
+    setBannerError("");
+    try {
+      const data = new FormData();
+      data.append("file", file);
+      const response = await fetch("/api/uploads", { method: "POST", body: data });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const errText = typeof result?.error === "string"
+          ? result.error
+          : "Image upload failed. Use JPG, PNG, WEBP, or GIF under 15MB.";
+        setBannerError(errText);
+        setMessage(errText);
+        return null;
+      }
+      return result.url as string;
+    } catch {
+      const errText = "Network error while uploading image.";
+      setBannerError(errText);
+      setMessage(errText);
       return null;
+    } finally {
+      setBannerUploading(false);
     }
-    const result = await response.json();
-    return result.url as string;
   }
-
-
 
   async function setBanner(file?: File) {
     if (!file) return;
     const url = await uploadImage(file);
-    if (url) updateForm({ coverImage: url });
+    if (url) {
+      updateForm({ coverImage: url });
+      if (bannerInputRef.current) bannerInputRef.current.value = "";
+    }
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -143,12 +159,44 @@ export function ArticleEditor({ initialArticle, categories = [], tags = [] }: { 
 
         <div className="editor-row">
           <label>Feature Image</label>
-          <div>
-            {form.coverImage ? <img alt="Current banner" className="banner-preview" src={form.coverImage} /> : <span className="muted">No photo found</span>}
-            <div style={{ marginTop: 8 }}>
+          <div style={{ display: "grid", gap: 10 }}>
+            {form.coverImage ? (
+              <img alt="Current banner" className="banner-preview" src={form.coverImage} />
+            ) : (
+              <span className="muted">No photo found</span>
+            )}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <input accept="image/*" hidden ref={bannerInputRef} type="file" onChange={(event) => setBanner(event.target.files?.[0])} />
-              <button className="btn btn-outline" type="button" onClick={() => bannerInputRef.current?.click()}>Choose File</button>
+              <button
+                className="btn btn-outline"
+                type="button"
+                disabled={bannerUploading}
+                onClick={() => bannerInputRef.current?.click()}
+              >
+                {bannerUploading ? "Uploading..." : "Choose File"}
+              </button>
+              {form.coverImage ? (
+                <button
+                  className="btn btn-outline"
+                  type="button"
+                  onClick={() => updateForm({ coverImage: "" })}
+                >
+                  Remove
+                </button>
+              ) : null}
             </div>
+            <input
+              className="form-input"
+              placeholder="Or paste image URL from File Management (/files/... or https://...)"
+              value={form.coverImage}
+              onChange={(event) => {
+                setBannerError("");
+                updateForm({ coverImage: event.target.value });
+              }}
+            />
+            {bannerError ? (
+              <span style={{ color: "#b91c1c", fontSize: 13, fontWeight: 600 }}>{bannerError}</span>
+            ) : null}
           </div>
         </div>
 

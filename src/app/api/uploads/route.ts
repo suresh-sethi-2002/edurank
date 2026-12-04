@@ -1,11 +1,16 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { writeFile } from "node:fs/promises";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAdmin } from "@/lib/api-auth";
 import { applyApiRateLimit } from "@/lib/rate-limit";
+import {
+  getUniqueStorageFilename,
+  resolveSafeStoragePath
+} from "@/lib/file-storage";
 
 export const runtime = "nodejs";
+
+const MAX_EDITOR_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
 
 type DetectedImage = {
   extension: ".jpg" | ".png" | ".webp" | ".gif";
@@ -50,6 +55,18 @@ function detectImage(bytes: Buffer): DetectedImage | null {
   return null;
 }
 
+function extractUploadedFile(formData: FormData): File | null {
+  const direct = formData.get("file") ?? formData.get("files[0]");
+  if (direct instanceof File && direct.size > 0) return direct;
+
+  for (const entry of formData.values()) {
+    if (entry instanceof File && entry.size > 0) {
+      return entry;
+    }
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   const rateLimit = await applyApiRateLimit(request, { key: "admin-api" });
   if (rateLimit) return rateLimit;
@@ -57,14 +74,14 @@ export async function POST(request: Request) {
   if (unauthorized) return unauthorized;
 
   const formData = await request.formData();
-  const file = formData.get("file");
+  const file = extractUploadedFile(formData);
 
-  if (!(file instanceof File)) {
+  if (!file) {
     return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
   }
 
-  if (file.size > 5 * 1024 * 1024) {
-    return NextResponse.json({ error: "Image must be 5MB or smaller" }, { status: 400 });
+  if (file.size > MAX_EDITOR_IMAGE_BYTES) {
+    return NextResponse.json({ error: "Image must be 15MB or smaller" }, { status: 400 });
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -81,11 +98,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Uploaded image could not be decoded" }, { status: 400 });
   }
 
-  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2)}${detected.extension}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploadDir, { recursive: true });
+  const preferredName = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}${detected.extension}`;
+  const safeName = await getUniqueStorageFilename(preferredName);
+  const targetPath = resolveSafeStoragePath(safeName);
+  if (!targetPath) {
+    return NextResponse.json({ error: "Could not resolve storage path" }, { status: 500 });
+  }
 
-  await writeFile(path.join(uploadDir, safeName), decoded);
+  await writeFile(targetPath, decoded);
 
-  return NextResponse.json({ url: `/uploads/${safeName}` }, { status: 201 });
+  return NextResponse.json({ url: `/files/${safeName}` }, { status: 201 });
 }

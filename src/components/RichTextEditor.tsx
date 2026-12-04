@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // Dynamically import Jodit Editor to prevent SSR issues
 const JoditEditor = dynamic(() => import('jodit-react'), {
@@ -15,9 +15,13 @@ const JoditEditor = dynamic(() => import('jodit-react'), {
 
 export default function RichTextEditor({ value, onChange }: { value: string, onChange: (val: string) => void }) {
   const [editorValue, setEditorValue] = useState(value);
+  const latestValueRef = useRef(value);
 
   useEffect(() => {
-    setEditorValue(value);
+    if (value !== latestValueRef.current) {
+      latestValueRef.current = value;
+      setEditorValue(value);
+    }
   }, [value]);
 
   const config = useMemo(() => ({
@@ -28,10 +32,22 @@ export default function RichTextEditor({ value, onChange }: { value: string, onC
     enableDragAndDropFileToEditor: true,
     uploader: {
       insertImageAsBase64URI: false,
-      url: '/api/uploads', 
+      url: '/api/uploads',
+      method: 'POST',
       format: 'json',
-      isSuccess: (resp: any) => !resp.error,
-      process: (resp: any) => ({ files: [resp.url], path: resp.url, baseurl: '', error: 0, msg: '' })
+      withCredentials: true,
+      filesVariableName: () => 'file',
+      imagesExtensions: ['jpg', 'png', 'jpeg', 'gif', 'webp'],
+      isSuccess: (resp: any) => Boolean(resp && resp.url && !resp.error),
+      getMessage: (resp: any) => (typeof resp?.error === 'string' ? resp.error : 'Image upload failed.'),
+      process: (resp: any) => ({
+        files: [resp.url],
+        isImages: [true],
+        path: resp.url,
+        baseurl: '',
+        error: 0,
+        msg: ''
+      })
     },
     showCharsCounter: true,
     showWordsCounter: true,
@@ -59,11 +75,12 @@ export default function RichTextEditor({ value, onChange }: { value: string, onC
         value={editorValue}
         config={config as any}
         onBlur={(newContent) => {
+          latestValueRef.current = newContent;
           setEditorValue(newContent);
           onChange(newContent);
         }}
         onChange={(newContent) => {
-          setEditorValue(newContent);
+          latestValueRef.current = newContent;
           onChange(newContent);
         }}
       />

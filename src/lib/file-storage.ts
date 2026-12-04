@@ -1,7 +1,9 @@
-import { mkdir, readdir, stat, access } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, access } from "node:fs/promises";
 import path from "node:path";
+import { NextResponse } from "next/server";
 
 export const FILE_STORAGE_DIR = path.resolve(process.cwd(), "storage", "files");
+export const PUBLIC_UPLOADS_DIR = path.resolve(process.cwd(), "public", "uploads");
 export const MAX_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 
 export type FileCategory = "image" | "pdf" | "document" | "media" | "archive" | "other";
@@ -195,4 +197,53 @@ export async function listStoredFiles(): Promise<StoredFileRecord[]> {
 
   records.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
   return records;
+}
+
+export function resolveSafeFileInDir(baseDir: string, filename: string): string | null {
+  if (!isValidStoredFilename(filename)) return null;
+  const resolved = path.resolve(baseDir, filename);
+  if (!resolved.startsWith(baseDir + path.sep)) return null;
+  return resolved;
+}
+
+export async function serveFileFromDirectories(rawFilename: string, directories: string[]) {
+  let decodedName = rawFilename;
+  try {
+    decodedName = decodeURIComponent(rawFilename);
+  } catch {
+    return new NextResponse("Invalid filename", { status: 400 });
+  }
+
+  for (const dir of directories) {
+    const targetPath = resolveSafeFileInDir(dir, decodedName);
+    if (!targetPath) continue;
+
+    try {
+      const info = await stat(targetPath);
+      if (!info.isFile()) continue;
+
+      const buffer = await readFile(targetPath);
+      const ext = path.extname(decodedName).toLowerCase();
+      const policy = getServePolicy(ext);
+
+      const headers = new Headers();
+      headers.set("Content-Type", policy.contentType);
+      headers.set("Content-Length", String(buffer.byteLength));
+      headers.set(
+        "Content-Disposition",
+        `${policy.disposition}; filename="${decodedName.replace(/"/g, "")}"`
+      );
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      if (policy.csp) {
+        headers.set("Content-Security-Policy", policy.csp);
+      }
+
+      return new NextResponse(buffer, { status: 200, headers });
+    } catch {
+      continue;
+    }
+  }
+
+  return new NextResponse("Not found", { status: 404 });
 }
